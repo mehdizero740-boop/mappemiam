@@ -3282,7 +3282,25 @@ const PLATS=[
  ing:[[340,'g','Spam en boîte'],[300,'g','riz rond à sushi'],[3,'c. à s.','sauce soja'],[3,'c. à s.','sucre'],[1,'c. à s.','mirin ou eau'],[3,'','feuilles de nori'],[1,'c. à s.','graines de sésame'],[1,'c. à s.','huile']],
  eta:["Rince et cuis le riz. Laisse-le tiédir à couvert.","Coupe le Spam en 8 tranches et dore-les 2 minutes par face.","Ajoute soja, sucre et mirin. Laisse caraméliser 1 à 2 minutes en retournant.","Tasse le riz dans la boîte vide tapissée de film, ou à la main, en blocs de 3 cm. Attention au bord coupant.","Pose le Spam, entoure d’une bande de nori et parsème de sésame."],
  note:"Contient du soja, du gluten et du sésame. Très salé. À manger dans les 2 heures, ou à garder au frais.",
- credit:["Chris Hackmann","CC BY-SA 4.0","Homemade_Spam_Musubi.jpg"]}
+ credit:["Chris Hackmann","CC BY-SA 4.0","Homemade_Spam_Musubi.jpg"]},
+{id:'flija',iso:'XK',pays:'Kosovo',zone:'Europe',ll:[42.6,20.9],nom:'Flija',min:120,niv:3,tags:['veg'],
+ txt:"Des dizaines de couches de crêpe, cuites une à une sous un couvercle de braises et séparées par de la crème. Au Kosovo, c’est un plat de patience et d’invités.",
+ ing:[[600,'g','farine'],[90,'cl','eau'],[1,'c. à c.','sel'],[200,'g','beurre fondu'],[30,'cl','crème épaisse ou kaymak'],[15,'cl','yaourt'],[0,'','miel ou fromage frais pour servir']],
+ eta:["Fouette farine, eau et sel jusqu’à une pâte lisse, un peu plus épaisse qu’une pâte à crêpes. Laisse reposer 20 minutes.","Mélange beurre, crème et yaourt.","Chauffe le gril du four et beurre un grand plat rond. Verse des rayons de pâte en laissant des vides et passe 3 à 4 minutes sous le gril.","Badigeonne de crème, verse de la pâte dans les vides et remets sous le gril. Recommence jusqu’à épuiser la pâte.","Termine par de la crème. Couvre d’un torchon 15 minutes, puis coupe en parts."],
+ note:"Contient du gluten et du lait. Reste devant le gril : les couches brûlent vite.",
+ credit:["Andy Mabbett","CC BY-SA 3.0","Kosovo_Traditional_food_04_-_Flija.JPG"]},
+{id:'bakllasarm',iso:'XK',nom:'Bakllasarm',min:75,niv:1,tags:['veg'],
+ txt:"Une galette rustique cassée en morceaux encore chaude, puis noyée de yaourt à l’ail et de beurre. Un plat de famille, posé au milieu de la table.",
+ ing:[[500,'g','farine'],[30,'cl','eau tiède'],[1,'c. à c.','sel'],[1,'c. à c.','levure chimique'],[700,'g','yaourt épais'],[15,'cl','crème épaisse'],[4,'','gousses d’ail'],[100,'g','beurre']],
+ eta:["Mélange farine, levure, sel et eau. Pétris 8 minutes et laisse reposer 20 minutes.","Étale en disque de 2 cm dans un plat huilé et cuis 35 à 40 minutes à 200 °C, jusqu’à ce que le pain soit doré et sonne creux.","Sors le yaourt à l’avance. Mélange-le avec la crème, l’ail écrasé et du sel.","Casse la galette en morceaux dans le plat. Fais fondre le beurre et verse-en la moitié dessus.","Couvre de yaourt, ajoute le reste du beurre et sers tout de suite."],
+ note:"Contient du gluten et du lait.",
+ credit:["Regularcheese","CC BY-SA 4.0","Bakllasarem.jpg"]},
+{id:'dredhanik',iso:'XK',nom:'Dredhanik au fromage',min:80,niv:2,tags:['veg'],
+ txt:"Un long boudin de pâte fine, farci de fromage et de yaourt, enroulé en escargot. La croûte craque, le cœur reste fondant. À manger avec un verre de yaourt.",
+ ing:[[12,'','feuilles de yufka ou de filo'],[400,'g','fromage blanc salé (feta)'],[250,'g','yaourt épais'],[3,'','œufs'],[100,'g','beurre fondu'],[4,'c. à s.','huile'],[0,'','poivre']],
+ eta:["Préchauffe le four à 190 °C et beurre un plat rond.","Émiette le fromage et mélange avec yaourt, 2 œufs et poivre.","Badigeonne une feuille de beurre et d’huile, pose une deuxième dessus. Étale de la farce sur le bord long et roule sans trop serrer.","Enroule le boudin en spirale au centre du plat et continue avec les suivants, bout à bout.","Dore à l’œuf battu et cuis 40 à 45 minutes. Couvre d’un torchon 10 minutes avant de couper."],
+ note:"Contient du gluten, du lait et des œufs. Garde les feuilles sous un torchon humide, elles sèchent en quelques minutes.",
+ credit:["Rrezjaediellit","CC BY-SA 4.0","Dredhanik_me_djathë_dhe_kos.jpg"]}
 ];
 /* Complète pays, zone et position, puis range les plats d'un même pays ensemble */
 {const un={};for(const p of PLATS)if(p.pays)un[p.iso]??=p;for(const p of PLATS)if(!p.pays){const{pays,zone,ll}=un[p.iso];Object.assign(p,{pays,zone,ll})}
