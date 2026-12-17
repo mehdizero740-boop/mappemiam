@@ -114,6 +114,7 @@ footer{padding-block:24px 40px;font-size:14px;color:var(--mut)}
 </style>
 <main id="vue-plat" hidden></main>
 
+<div id="toast" role="status" hidden></div>
 <script src="monde.js"></script><script src="recettes.js"></script>
 <script>{
 const $=i=>document.getElementById(i),NS='mappemiam-';
@@ -268,5 +269,4 @@ const route=()=>{$('toast').hidden=true;const h=location.hash.slice(1),p=PLATS.f
 chips();addEventListener('hashchange',route);new ResizeObserver(()=>{if(!$('vue-accueil').hidden)dessiner()}).observe(document.body);route();sauve();tirer();
 /*PWA*/if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});/*/PWA*/
 }</script>
-<div id="toast" role="status" hidden></div>
 </body></html>
