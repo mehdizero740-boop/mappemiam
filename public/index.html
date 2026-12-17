@@ -64,23 +64,34 @@ header a{font:800 22px Gabarito,sans-serif;text-decoration:none}header nav{displ
 </div></section>
 
 <style>
-.pass{background:var(--on);color:var(--bg);padding-block:40px}.pass .w{display:grid;gap:18px}
-#tampons{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px}
-#tampons a{aspect-ratio:1;border:2px dashed currentColor;border-radius:50%;display:grid;place-content:center;text-align:center;text-decoration:none;font-size:13px;line-height:1.15;padding:8px;opacity:.75}
-#tampons a.ok{opacity:1;border:3px double var(--bg);background:light-dark(#c42a17,#c42a17);color:#fff;font-weight:600;transform:rotate(-8deg)}
-.jauge{height:12px;border-radius:9px;background:color-mix(in srgb,var(--bg) 25%,transparent);overflow:hidden}.jauge i{display:block;height:100%;background:var(--bg)}
-#tampons small{display:block;font-size:13px}
-.sauve{display:grid;gap:12px;justify-items:start;border-top:2px dashed color-mix(in srgb,var(--bg) 45%,transparent);padding-top:22px;max-width:620px}.sauve h3{font-size:24px}
+.pass{background:var(--on);color:var(--bg);padding-block:28px}.pass .w{display:grid;gap:14px}
+#pmap{width:100%;height:auto;max-width:860px;display:block}#pmap path{fill:color-mix(in srgb,var(--bg) 24%,var(--on));stroke:var(--on);stroke-width:.5;vector-effect:non-scaling-stroke}#pmap path.o{fill:var(--bg)}
+.tps{padding-block:32px}.tps .w{display:grid;gap:18px}.tps .b[data-r] small{font-size:14px;opacity:.75;font-variant-numeric:tabular-nums}.tps h2+p{margin-top:-8px;color:var(--mut)}
+#tampons{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:18px 14px;justify-items:center;margin-bottom:22px}
+.tp{--c:var(--red);--t:var(--page);position:relative;width:146px;height:146px;display:grid;align-content:center;justify-items:center;gap:5px;padding:14px;text-align:center;text-decoration:none;color:var(--c);border:3px solid var(--c);border-radius:50%;transform:rotate(var(--a))}
+.tp::before{content:"";position:absolute;inset:4px;border:1.5px dashed var(--c);border-radius:inherit;pointer-events:none}
+.tp.f1{border-radius:20px}.tp.f1::before{border-radius:14px}.tp.f2{border-radius:73px 73px 18px 18px}.tp.c1{--c:var(--ink)}.tp.c2{--c:light-dark(#8a5600,#f6bd1b)}
+.tp svg{width:58px;height:44px;fill:currentColor;overflow:visible}.tp b{font:800 14px/1.05 Gabarito,sans-serif;text-transform:uppercase;letter-spacing:.03em;max-width:112px;text-wrap:balance}.tp b.l{font-size:12px;letter-spacing:0}
+.tp i{display:flex;gap:5px}.tp i span{width:9px;height:9px;border-radius:50%;border:1.5px solid currentColor}.tp i span.x{background:currentColor}
+.tp.ok{background:var(--c);color:var(--t);box-shadow:inset 0 0 0 3px var(--t)}.tp.ok::before{border-color:var(--t);inset:6px}
+.tp.vide{--c:var(--mut);border-style:dashed}.tp.vide::before{display:none}.tp.neuf{animation:tampon .45s .15s cubic-bezier(.2,.9,.3,1.2) backwards}@keyframes tampon{from{opacity:0;transform:rotate(var(--a)) scale(1.9)}}
+.debut{display:flex;flex-wrap:wrap;align-items:center;gap:20px;margin-bottom:22px}.debut>div{flex:1 1 220px;display:grid;gap:12px;justify-items:start}
+#reste{display:flex;flex-wrap:wrap;gap:8px}#reste .b{padding:8px 16px}header nav a[aria-current]{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+.pass .sauve{display:grid;gap:12px;justify-items:start;max-width:620px}.sauve h3{font-size:24px}
 .sauve .b{background:var(--bg);color:var(--on)}.sauve .b.v{background:transparent;color:var(--bg);box-shadow:inset 0 0 0 2px var(--bg)}.sauve form{display:flex;gap:8px;flex-wrap:wrap;width:100%}
 .sauve input{flex:1 1 230px;min-height:48px;border-radius:99px;border:2px solid var(--bg);background:transparent;color:var(--bg);padding:0 18px;font-size:16px;text-transform:uppercase}.sauve input::placeholder{color:inherit;opacity:.7;text-transform:none}
 #code{font:800 clamp(20px,6vw,28px) Gabarito,sans-serif;letter-spacing:.04em;user-select:all}.sauve :focus-visible{outline-color:var(--bg)}
 footer{padding-block:24px 40px;font-size:14px;color:var(--mut)}
 </style>
-<section class="pass" id="passeport"><div class="w"><h2 id="pt"></h2><div class="jauge"><i id="pj"></i></div>
-<p>Cuisine un plat et touche « Je l’ai cuisiné » sur sa recette : le pays est tamponné.</p><div id="tampons"></div>
-<div class="sauve" id="sauve"></div></div></section>
-<footer class="w">Photos libres de Wikimedia Commons, recadrées ; auteur et licence sous chaque recette. Carte : jsVectorMap (MIT). Favoris et tampons restent sur cet appareil, sauf si tu crées un code de sauvegarde : ils sont alors aussi enregistrés en ligne, sans nom ni e-mail.</footer>
 </main>
+
+<main id="vue-passeport" hidden>
+<section class="pass"><div class="w"><h1 id="pt"></h1><p id="ps"></p><svg id="pmap" viewBox="0 25 900 400" role="img" aria-label="Carte des pays déjà cuisinés"></svg></div></section>
+<section class="tps"><div class="w"><div id="tampons"></div>
+<h2>Encore à goûter</h2><div class="scroll" id="regions" aria-label="Choisir une région"></div><div id="reste"></div></div></section>
+<section class="pass"><div class="w"><div class="sauve" id="sauve"></div></div></section>
+</main>
+<footer class="w" id="pied">Photos libres de Wikimedia Commons, recadrées ; auteur et licence sous chaque recette. Carte : jsVectorMap (MIT). Favoris et tampons restent sur cet appareil, sauf si tu crées un code de sauvegarde : ils sont alors aussi enregistrés en ligne, sans nom ni e-mail.</footer>
 
 <style>
 #vue-plat .ph{width:100%;height:clamp(260px,48vw,520px);object-fit:cover}
@@ -163,8 +174,26 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-f]');if(
 $('hasard').addEventListener('click',()=>{const l=trouves().length?trouves():PLATS;location.hash=l[Math.floor(Math.random()*l.length)].id});
 
 /* Passeport */
-const passeport=()=>{const fait=l=>l.filter(p=>cuits.includes(p.id)).length,n=PAYS.filter(fait).length;$('pt').textContent=n?`${n} pays cuisiné${n>1?'s':''} sur ${PAYS.length}`:'Ton passeport attend son premier tampon';$('pj').style.width=n/PAYS.length*100+'%';
- $('tampons').innerHTML=PAYS.map(l=>{const f=fait(l),p=l.find(p=>!cuits.includes(p.id))||l[0];return`<a href="#${p.id}" class="${f?'ok':''}">${p.pays}<small>${f}/${l.length}</small></a>`}).join('')};
+let region='Europe',neuf='';
+const faits=l=>l.filter(p=>cuits.includes(p.id)).length;
+/* Silhouette : le plus grand morceau du pays et ses îles proches, sans les territoires lointains */
+const ILE='<svg viewBox="-12 -9 24 18" aria-hidden="true"><circle r="4"/><circle r="7.5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>';
+const forme=iso=>{const m=(MONDE[iso]||'').match(/M[^Z]*Z/g);if(!m)return ILE;
+ const l=m.map(d=>{let x=0,y=0,b=[1e9,1e9,-1e9,-1e9];for(const[,c,u,v]of d.matchAll(/([MlL])(-?[\d.]+),(-?[\d.]+)/g)){if(c==='l'){x+=+u;y+=+v}else{x=+u;y=+v}b=[Math.min(b[0],x),Math.min(b[1],y),Math.max(b[2],x),Math.max(b[3],y)]}return{d,b,n:d.split(/[lL]/).length,s:(b[2]-b[0])*(b[3]-b[1])}}).sort((a,b)=>b.s-a.s);
+ if(l[0].n<7)return ILE;const g=l[0].b,w=g[2]-g[0],h=g[3]-g[1],k=Math.max(w,h)*.3,pr=l.filter(({b})=>b[0]>g[0]-k&&b[1]>g[1]-k&&b[2]<g[2]+k&&b[3]<g[3]+k),e=pr.reduce((a,{b})=>[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[2],b[2]),Math.max(a[3],b[3])],g);
+ return`<svg viewBox="${e[0]} ${e[1]} ${e[2]-e[0]} ${e[3]-e[1]}" aria-hidden="true"><path d="${pr.map(p=>p.d).join('')}"/></svg>`};
+const tampon=l=>{const p=l[0],f=faits(l),n=[...p.iso].reduce((a,c)=>a*31+c.charCodeAt(0),7),long=p.pays.length>11,va=l.find(x=>!cuits.includes(x.id))||p;
+ return`<a href="#${va.id}" class="tp f${long?1:n%3} c${(n>>2)%3}${f===l.length?' ok':''}${neuf===p.iso?' neuf':''}" style="--a:${n%13-6}deg" aria-label="${p.pays}, ${f} plat${f>1?'s':''} sur ${l.length}">${forme(p.iso)}<b class="${long?'l':''}">${p.pays}</b><i>${l.map((_,k)=>`<span class="${k<f?'x':''}"></span>`).join('')}</i></a>`};
+const passeport=()=>{const ok=PAYS.filter(faits).map(l=>[Math.max(...l.map(p=>cuits.indexOf(p.id))),l]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]),n=ok.length,np=PLATS.filter(p=>cuits.includes(p.id)).length,nc=ok.filter(l=>faits(l)===l.length).length;
+ $('pt').textContent=n?`${n} pays cuisiné${n>1?'s':''} sur ${PAYS.length}`:'Ton passeport est vierge';
+ $('ps').textContent=n?`${np} plat${np>1?'s':''} au total${nc?`, ${nc} pays complet${nc>1?'s':''}`:''}.`:`${PAYS.length} pays à goûter. Chaque pays cuisiné s’allume sur la carte.`;
+ const s=new Set(ok.map(l=>l[0].iso));$('pmap').innerHTML=Object.entries(MONDE).map(([k,d])=>`<path d="${d}"${s.has(k)?' class="o"':''}/>`).join('')+PETITS.filter(p=>s.has(p.iso)).map(p=>{const[x,y]=XY(p.ll);return`<path class="o" d="M${x-3},${y}a3,3 0 1 0 6,0a3,3 0 1 0 -6,0Z"/>`}).join('');
+ $('tampons').className=n?'':'debut';$('tampons').innerHTML=n?ok.map(tampon).join(''):`<div class="tp vide" style="--a:-6deg;flex:none"><b>Ton premier tampon</b></div><div><p>Cuisine un plat, puis touche « Je l’ai cuisiné » sur sa recette. Le tampon du pays arrive ici.</p><button class="b f" id="premier">Un plat au hasard</button></div>`;
+ if(!n)$('premier').onclick=()=>$('hasard').click();neuf='';regions()};
+const regions=()=>{const g=$('regions').scrollLeft,z=Object.keys(ZONES).slice(1),de=r=>PAYS.filter(([p])=>p.zone===r);
+ $('regions').innerHTML=z.map(r=>`<button class="b" data-r="${r}" aria-pressed="${r===region}">${r} <small>${de(r).filter(faits).length}/${de(r).length}</small></button>`).join('');$('regions').scrollLeft=g;
+ const l=de(region).filter(l=>!faits(l)).sort((a,b)=>a[0].pays.localeCompare(b[0].pays,'fr'));$('reste').innerHTML=l.map(([p])=>`<a class="b" href="#${p.id}">${p.pays}</a>`).join('')||'<p>Région terminée : tu as cuisiné tous ces pays.</p>'};
+$('regions').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b){region=b.dataset.r;regions();$('regions').querySelector('[aria-pressed=true]').focus({preventScroll:true})}});
 
 /* Sauvegarde en ligne par code (Supabase). La clé publique est faite pour être visible : la base n'accepte que 3 fonctions. */
 const SB='https://rtfhgmhtmsjemjykgywf.supabase.co/rest/v1/rpc/',CLE='sb_publishable_TquEI_SRr_5RRw8zNblrwA_9ypRbYXd';
@@ -174,7 +203,7 @@ const beau=c=>c.match(/.{1,4}/g).join('-'),union=(a,b)=>[...new Set([...a,...b])
 async function pousser(){const t=tour;try{const ok=await rpc('carnet_ecrire',{p_code:code,p_favoris:fav,p_cuisines:cuits});if(ok&&t===tour)garder('attente',attente=false);return ok}catch{return null}}
 function envoyer(){if(!code)return;tour++;garder('attente',attente=true);clearTimeout(minuterie);minuterie=setTimeout(pousser,800)}
 const prendre=(d,fusion)=>{fav=fusion?union(fav,d.favoris):d.favoris;cuits=fusion?union(cuits,d.cuisines):d.cuisines;garder('favoris',fav);garder('cuisines',cuits);
- if(!$('vue-accueil').hidden){liste();passeport()}else if($('cuit')){const i=location.hash.slice(1),p=PLATS.find(p=>p.id===i);if(p){const f=fav.includes(i);$('cuit').textContent=btnCuit(p);$('cuit').setAttribute('aria-pressed',cuits.includes(i));$('favp').textContent=f?'En favori':'Ajouter aux favoris';$('favp').setAttribute('aria-pressed',f)}}};
+ if(!$('vue-passeport').hidden)passeport();else if(!$('vue-accueil').hidden)liste();else if($('cuit')){const i=location.hash.slice(1),p=PLATS.find(p=>p.id===i);if(p){const f=fav.includes(i);$('cuit').textContent=btnCuit(p);$('cuit').setAttribute('aria-pressed',cuits.includes(i));$('voirp').hidden=!cuits.includes(i);$('favp').textContent=f?'En favori':'Ajouter aux favoris';$('favp').setAttribute('aria-pressed',f)}}};
 const tirer=async()=>{if(!code)return;try{const d=await rpc('carnet_lire',{p_code:code});if(!d)return;const f=attente;prendre(d,f);if(f)pousser()}catch{}};
 const sauve=()=>{$('sauve').innerHTML=(code?`<h3>Ton code de sauvegarde</h3><output id="code">${beau(code)}</output><p>Note-le : il retrouve tes favoris et tes tampons sur un autre appareil. Garde-le pour toi, il n’y a pas d’autre moyen de les récupérer.</p><div class="row"><button class="b" data-s="copier">Copier le code</button><button class="b v" data-s="oublier">Oublier sur cet appareil</button></div>`
  :`<h3>Garde ton passeport</h3><p>Crée un code pour retrouver tes favoris et tes tampons sur un autre téléphone. Sans compte ni e-mail.</p><button class="b" data-s="creer">Créer mon code</button><form><input id="saisie" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="J’ai déjà un code" aria-label="Ton code de sauvegarde"><button class="b v">Retrouver</button></form>`)+`<p role="status" id="etat"></p>`;$('etat').textContent=msg;msg=''};
@@ -194,18 +223,19 @@ const qte=([q,u,n])=>{if(!q)return n[0].toUpperCase()+n.slice(1);let v=q*port/4;
 const ings=p=>{const c=[...document.querySelectorAll('#ings input')].map(i=>i.checked);$('ings').innerHTML=p.ing.map((i,k)=>`<li><label><input type="checkbox" id="ing-${k}" ${c[k]?'checked':''}><span>${qte(i)}</span></label></li>`).join('');$('np').textContent=port+(port>1?' personnes':' personne')};
 const btnCuit=p=>cuits.includes(p.id)?'Tamponné, bravo':'Je l’ai cuisiné';
 const recette=p=>{port=4;$('vue-plat').innerHTML=img(p,'class="ph"')+`<div class="w"><div class="tete"><span class="pays">${p.pays}</span><h1>${p.nom}</h1><p class="info">${duree(p.min)} · ${NIV[p.niv]}${p.tags.includes('veg')?' · Végétarien':''}${p.tags.includes('porc')?' · Contient du porc':''}</p><p>${p.txt}</p>
-<div class="row"><button class="b f" id="cuit" aria-pressed="${cuits.includes(p.id)}">${btnCuit(p)}</button><button class="b" id="favp" aria-pressed="${fav.includes(p.id)}">${fav.includes(p.id)?'En favori':'Ajouter aux favoris'}</button><a class="b" href="#plats">Retour aux plats</a></div></div>
+<div class="row"><button class="b f" id="cuit" aria-pressed="${cuits.includes(p.id)}">${btnCuit(p)}</button><a class="b" id="voirp" href="#passeport" ${cuits.includes(p.id)?'':'hidden'}>Voir mon passeport</a><button class="b" id="favp" aria-pressed="${fav.includes(p.id)}">${fav.includes(p.id)?'En favori':'Ajouter aux favoris'}</button><a class="b" href="#plats">Retour aux plats</a></div></div>
 ${p.note?`<p class="note"><b>À savoir.</b> ${p.note}</p>`:''}
 <div class="deux"><section><h2>Ingrédients</h2><div class="port"><button id="moins" aria-label="Une personne de moins">−</button><output id="np"></output><button id="plus" aria-label="Une personne de plus">+</button></div><ul class="ing" id="ings"></ul></section>
 <section><h2>Préparation</h2><ol class="eta">${p.eta.map(e=>`<li><span>${e}</span></li>`).join('')}</ol></section></div>
 ${autres(p).length>1?`<section><h2>${p.pays} : à goûter aussi</h2>${mini(p)}</section>`:''}
 <p class="cr">Photo : ${p.credit[0]}, ${p.credit[1]}, recadrée. <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(p.credit[2])}" target="_blank" rel="noopener">Voir l’original sur Wikimedia Commons</a></p></div>`;ings(p);
  $('moins').onclick=()=>{if(port>1){port--;ings(p)}};$('plus').onclick=()=>{if(port<20){port++;ings(p)}};
- $('cuit').onclick=()=>{cuits=bascule(cuits,p.id);ecrire('cuisines',cuits);$('cuit').textContent=btnCuit(p);$('cuit').setAttribute('aria-pressed',cuits.includes(p.id))};
+ $('cuit').onclick=()=>{cuits=bascule(cuits,p.id);ecrire('cuisines',cuits);$('cuit').textContent=btnCuit(p);$('cuit').setAttribute('aria-pressed',cuits.includes(p.id));$('voirp').hidden=!cuits.includes(p.id);neuf=cuits.includes(p.id)?p.iso:''};
  $('favp').onclick=()=>{fav=bascule(fav,p.id);ecrire('favoris',fav);const f=fav.includes(p.id);$('favp').textContent=f?'En favori':'Ajouter aux favoris';$('favp').setAttribute('aria-pressed',f)}};
 
-const route=()=>{const h=location.hash.slice(1),p=PLATS.find(p=>p.id===h);$('vue-accueil').hidden=!!p;$('vue-plat').hidden=!p;
- if(p){if(vue&&autres(p)!==autres(sel))[vue.x,vue.y]=XY(p.ll);sel=p;if(p.zone!==zone)zone='Monde';recette(p);scrollTo(0,0)}else{apercu();dessiner();liste();passeport();const c=['plats','passeport'].includes(h)&&$(h);c?c.scrollIntoView():scrollTo(0,0)}};
+const route=()=>{const h=location.hash.slice(1),p=PLATS.find(p=>p.id===h),pp=h==='passeport';$('vue-accueil').hidden=!!p||pp;$('vue-passeport').hidden=!pp;$('vue-plat').hidden=!p;$('pied').hidden=!!p;
+ const n=document.querySelector('header [href="#passeport"]');pp?n.setAttribute('aria-current','page'):n.removeAttribute('aria-current');
+ if(p){if(vue&&autres(p)!==autres(sel))[vue.x,vue.y]=XY(p.ll);sel=p;if(p.zone!==zone)zone='Monde';recette(p);scrollTo(0,0)}else if(pp){passeport();scrollTo(0,0)}else{apercu();dessiner();liste();h==='plats'?$('plats').scrollIntoView():scrollTo(0,0)}};
 chips();addEventListener('hashchange',route);new ResizeObserver(()=>{if(!$('vue-accueil').hidden)dessiner()}).observe(document.body);route();sauve();tirer();
 /*PWA*/if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});/*/PWA*/
 }</script>
