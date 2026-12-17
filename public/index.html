@@ -49,7 +49,7 @@ header a{font:800 22px Gabarito,sans-serif;text-decoration:none}header nav{displ
 
 <style>
 .liste{padding-block:36px}.liste .w{display:grid;gap:16px}#q{width:100%;min-height:50px;border-radius:99px;border:2px solid var(--ink);background:var(--page);padding:0 20px;font-size:16px}
-#grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:22px 16px}
+#regs .b[aria-pressed=true]{background:var(--red);color:var(--redink)}#plusp{justify-self:center;min-width:220px}#grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:22px 16px}
 .c{position:relative}.c>a{display:block;text-decoration:none}.c img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:16px;background:var(--soft)}
 .c h3{font-size:21px;margin-top:10px}.c p{color:var(--mut);font-size:15px}
 .fav{position:absolute;top:8px;right:8px;width:44px;height:44px;border-radius:50%;background:var(--page);display:grid;place-items:center}
@@ -59,8 +59,8 @@ header a{font:800 22px Gabarito,sans-serif;text-decoration:none}header nav{displ
 <section class="liste" id="plats"><div class="w">
 <div class="tt"><h2>Tous les plats</h2><button class="b f" id="hasard">Un plat au hasard</button></div>
 <input id="q" type="search" placeholder="Pays, plat ou ingrédient" aria-label="Rechercher un pays, un plat ou un ingrédient">
-<div class="scroll" id="filtres"></div>
-<p id="nb" aria-live="polite"></p><div id="grille"></div>
+<div class="scroll" id="regs" aria-label="Région"></div><div class="scroll" id="filtres"></div>
+<p id="nb" aria-live="polite"></p><div id="grille"></div><button class="b" id="plusp" hidden></button>
 </div></section>
 
 <style>
@@ -163,14 +163,22 @@ $('apercu').addEventListener('click',e=>{const m=e.target.closest('[data-m]');if
 
 /* Liste */
 const F={rapide:['Moins de 45 min',p=>p.min<45],facile:['Facile',p=>p.niv===1],veg:['Végétarien',p=>p.tags.includes('veg')],sansporc:['Sans porc',p=>!p.tags.includes('porc')],favoris:['Mes favoris',p=>fav.includes(p.id)]};
-const trouves=()=>{const q=plat($('q').value.trim());return PLATS.filter(p=>[...filtres].every(f=>F[f][1](p))&&(!q||plat([p.nom,p.pays,p.zone,...p.ing.map(i=>i[2])].join(' ')).includes(q)))};
+let reg='Toutes',vus=24;const PAS=24;
+const trouves=()=>{const q=plat($('q').value.trim());return PLATS.filter(p=>(q||reg==='Toutes'||p.zone===reg)&&[...filtres].every(f=>F[f][1](p))&&(!q||plat([p.nom,p.pays,p.zone,...p.ing.map(i=>i[2])].join(' ')).includes(q)))};
 const btnFav=p=>`<button class="fav" data-f="${p.id}" aria-pressed="${fav.includes(p.id)}" aria-label="${p.nom} en favori">${coeur}</button>`;
-const liste=()=>{const l=trouves();$('nb').textContent=l.length?l.length+(l.length>1?' plats':' plat')+' dans '+new Set(l.map(p=>p.iso)).size+' pays':'Aucun plat ne correspond. Enlève un filtre ou essaie un autre mot.';
- $('grille').innerHTML=l.map(p=>`<article class="c"><a href="#${p.id}">${img(p,'loading="lazy"')}<h3>${p.nom}</h3><p>${p.pays} · ${duree(p.min)}</p></a>${btnFav(p)}</article>`).join('')};
+const liste=(re)=>{if(re)vus=PAS;const l=trouves(),q=$('q').value.trim(),m=l.slice(0,vus),o=l.length-m.length;
+ $('nb').textContent=l.length?l.length+(l.length>1?' plats':' plat')+' dans '+new Set(l.map(p=>p.iso)).size+' pays'+(q&&reg!=='Toutes'?', toutes régions':''):'Aucun plat ne correspond. Enlève un filtre ou essaie un autre mot.';
+ const g=$('grille'),deja=re?0:g.children.length;
+ if(deja&&deja<=m.length&&[...g.children].every((c,i)=>c.dataset.id===m[i].id))g.insertAdjacentHTML('beforeend',m.slice(deja).map(carte_).join(''));else g.innerHTML=m.map(carte_).join('');
+ $('plusp').hidden=!o;$('plusp').textContent=`Voir plus (${o} plat${o>1?'s':''})`;
+ $('regs').innerHTML=['Toutes',...Object.keys(ZONES).slice(1)].map(z=>`<button class="b" data-g="${z}" aria-pressed="${z===reg}">${z}</button>`).join('')};
+const carte_=p=>`<article class="c" data-id="${p.id}"><a href="#${p.id}">${img(p,'loading="lazy"')}<h3>${p.nom}</h3><p>${p.pays} · ${duree(p.min)}</p></a>${btnFav(p)}</article>`;
+$('plusp').onclick=()=>{const n=$('grille').children.length;vus+=PAS;liste();$('grille').children[n]?.querySelector('a').focus({preventScroll:true})};
+$('regs').addEventListener('click',e=>{const z=e.target.closest('[data-g]')?.dataset.g;if(!z)return;const sl=$('regs').scrollLeft;reg=z;liste(1);$('regs').scrollLeft=sl});
 const chips=()=>{$('filtres').innerHTML=Object.entries(F).map(([k,[n]])=>`<button class="b" data-k="${k}" aria-pressed="${filtres.has(k)}">${n}</button>`).join('')};
-$('filtres').addEventListener('click',e=>{const k=e.target.dataset.k;if(!k)return;filtres.has(k)?filtres.delete(k):filtres.add(k);e.target.setAttribute('aria-pressed',filtres.has(k));liste()});
-$('q').addEventListener('input',liste);
-document.addEventListener('click',e=>{const b=e.target.closest?.('[data-f]');if(!b)return;fav=bascule(fav,b.dataset.f);ecrire('favoris',fav);b.setAttribute('aria-pressed',fav.includes(b.dataset.f));if(filtres.has('favoris')&&b.closest('#grille'))liste()});
+$('filtres').addEventListener('click',e=>{const k=e.target.dataset.k;if(!k)return;filtres.has(k)?filtres.delete(k):filtres.add(k);e.target.setAttribute('aria-pressed',filtres.has(k));liste(1)});
+$('q').addEventListener('input',()=>liste(1));
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-f]');if(!b)return;fav=bascule(fav,b.dataset.f);ecrire('favoris',fav);b.setAttribute('aria-pressed',fav.includes(b.dataset.f));if(filtres.has('favoris')&&b.closest('#grille'))liste(1)});
 $('hasard').addEventListener('click',()=>{const l=trouves().length?trouves():PLATS;location.hash=l[Math.floor(Math.random()*l.length)].id});
 
 /* Passeport */
