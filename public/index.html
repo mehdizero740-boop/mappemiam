@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mappemiam</title>
+<meta name="claude:search" content="Application de recettes du monde en français. On touche un pays sur une carte du monde, on découvre son plat en photo, puis la recette complète avec portions réglables. Recherche, filtres, favoris et passeport à tamponner. Couleurs safran et aubergine.">
+<meta name="description" content="Touche un pays, découvre son plat et cuisine-le.">
+<meta name="theme-color" content="#f6bd1b">
+<!--PWA--><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icone-180.png"><link rel="icon" href="icone-192.png"><!--/PWA-->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Gabarito:wght@600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6bd1b,#2b0f2e);--ink:light-dark(#2b0f2e,#fff1cf);--land:light-dark(#e2a204,#4b2550);--on:light-dark(#2b0f2e,#f6bd1b);--page:light-dark(#fffaf0,#1c0a1e);--soft:light-dark(#fbe7b4,#3a1a3e);--red:light-dark(#c42a17,#ff7a5c);--redink:light-dark(#fff,#2b0f2e);--mut:light-dark(#6b4f6d,#cdb3c9)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Gabarito,Figtree,sans-serif;font-weight:800;line-height:1.05;margin:0;text-wrap:balance}h1{font-size:clamp(32px,6vw,52px)}h2{font-size:clamp(28px,4vw,40px)}
+p{margin:0}button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}a{color:inherit}img{display:block;max-width:100%}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,4vw)}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 18px;border-radius:99px;background:var(--soft);font-weight:600;text-decoration:none}
+.b.f{background:var(--red);color:var(--redink)}.b[aria-pressed=true]{background:var(--on);color:var(--bg)}
+.row{display:flex;gap:8px;flex-wrap:wrap}.scroll{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}.scroll>*{flex:none}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--bg);position:sticky;top:0;z-index:5}header .w{display:flex;align-items:center;justify-content:space-between;min-height:60px}
+header a{font:800 22px Gabarito,sans-serif;text-decoration:none}header nav{display:flex;gap:4px}header nav a{font:600 15px Figtree,sans-serif;padding:11px 8px}
+</style>
+<header><div class="w"><a href="#accueil">Mappemiam</a><nav><a href="#plats">Plats</a><a href="#passeport">Passeport</a></nav></div></header>
+
+<main id="vue-accueil">
+<style>
+.hero{background:var(--bg);padding-block:12px 28px}.hero .w{display:grid;gap:14px}
+#carte{width:100%;height:clamp(190px,40vw,480px);display:block;cursor:pointer;touch-action:manipulation}
+#carte path{fill:var(--land);stroke:var(--bg);stroke-width:.5;vector-effect:non-scaling-stroke}#carte path.o{fill:var(--on)}#carte path.s{fill:var(--red)}
+#carte circle{fill:var(--red);stroke:var(--bg)}
+.ap{display:grid;grid-template-columns:minmax(0,1fr);background:var(--page);border-radius:20px;overflow:hidden}.ap>img{width:100%;height:210px;object-fit:cover}
+.ap>div{padding:16px 18px 18px;display:grid;gap:8px;align-content:center}.ap h2{font-size:28px}.pays{font-weight:600;color:var(--red)}
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:560px;margin-top:6px}.mini>*{padding:0;text-align:start;text-decoration:none;font-size:14px;line-height:1.25;font-weight:600;display:grid;gap:6px;align-content:start;overflow-wrap:break-word}.mini img,.ap .mini img{width:100%;height:auto;min-height:0;aspect-ratio:4/3;object-fit:cover;border-radius:12px}.mini [aria-pressed=true] img{outline:3px solid var(--red);outline-offset:2px}
+.hero .b{background:color-mix(in srgb,var(--bg) 70%,var(--page))}.hero .b.f{background:var(--red)}.hero .b[aria-pressed=true]{background:var(--on)}
+@media(min-width:760px){.ap{grid-template-columns:1fr 1fr}.ap>img{height:100%;min-height:270px}.ap>div{padding:28px}}
+</style>
+<section class="hero"><div class="w">
+<h1>Touche un pays, goûte son plat</h1>
+<svg id="carte" role="img" aria-label="Carte du monde des plats. Utilise les boutons Précédent et Suivant pour parcourir les pays."></svg>
+<div class="scroll" id="zones" aria-label="Zoomer sur une région"></div>
+<article class="ap" id="apercu" aria-live="polite"></article>
+</div></section>
+
+<style>
+.liste{padding-block:36px}.liste .w{display:grid;gap:16px}#q{width:100%;min-height:50px;border-radius:99px;border:2px solid var(--ink);background:var(--page);padding:0 20px;font-size:16px}
+#grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:22px 16px}
+.c{position:relative}.c>a{display:block;text-decoration:none}.c img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:16px;background:var(--soft)}
+.c h3{font-size:21px;margin-top:10px}.c p{color:var(--mut);font-size:15px}
+.fav{position:absolute;top:8px;right:8px;width:44px;height:44px;border-radius:50%;background:var(--page);display:grid;place-items:center}
+.fav svg{width:22px;height:22px;fill:none;stroke:var(--red);stroke-width:2}.fav[aria-pressed=true] svg{fill:var(--red)}
+.tt{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+</style>
+<section class="liste" id="plats"><div class="w">
+<div class="tt"><h2>Tous les plats</h2><button class="b f" id="hasard">Un plat au hasard</button></div>
+<input id="q" type="search" placeholder="Pays, plat ou ingrédient" aria-label="Rechercher un pays, un plat ou un ingrédient">
+<div class="scroll" id="filtres"></div>
+<p id="nb" aria-live="polite"></p><div id="grille"></div>
+</div></section>
+
+<style>
+.pass{background:var(--on);color:var(--bg);padding-block:40px}.pass .w{display:grid;gap:18px}
+#tampons{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px}
+#tampons a{aspect-ratio:1;border:2px dashed currentColor;border-radius:50%;display:grid;place-content:center;text-align:center;text-decoration:none;font-size:13px;line-height:1.15;padding:8px;opacity:.75}
+#tampons a.ok{opacity:1;border:3px double var(--bg);background:light-dark(#c42a17,#c42a17);color:#fff;font-weight:600;transform:rotate(-8deg)}
+.jauge{height:12px;border-radius:9px;background:color-mix(in srgb,var(--bg) 25%,transparent);overflow:hidden}.jauge i{display:block;height:100%;background:var(--bg)}
+#tampons small{display:block;font-size:13px}
+.sauve{display:grid;gap:12px;justify-items:start;border-top:2px dashed color-mix(in srgb,var(--bg) 45%,transparent);padding-top:22px;max-width:620px}.sauve h3{font-size:24px}
+.sauve .b{background:var(--bg);color:var(--on)}.sauve .b.v{background:transparent;color:var(--bg);box-shadow:inset 0 0 0 2px var(--bg)}.sauve form{display:flex;gap:8px;flex-wrap:wrap;width:100%}
+.sauve input{flex:1 1 230px;min-height:48px;border-radius:99px;border:2px solid var(--bg);background:transparent;color:var(--bg);padding:0 18px;font-size:16px;text-transform:uppercase}.sauve input::placeholder{color:inherit;opacity:.7;text-transform:none}
+#code{font:800 clamp(20px,6vw,28px) Gabarito,sans-serif;letter-spacing:.04em;user-select:all}.sauve :focus-visible{outline-color:var(--bg)}
+footer{padding-block:24px 40px;font-size:14px;color:var(--mut)}
+</style>
+<section class="pass" id="passeport"><div class="w"><h2 id="pt"></h2><div class="jauge"><i id="pj"></i></div>
+<p>Cuisine un plat et touche « Je l’ai cuisiné » sur sa recette : le pays est tamponné.</p><div id="tampons"></div>
+<div class="sauve" id="sauve"></div></div></section>
+<footer class="w">Photos libres de Wikimedia Commons, recadrées ; auteur et licence sous chaque recette. Carte : jsVectorMap (MIT). Favoris et tampons restent sur cet appareil, sauf si tu crées un code de sauvegarde : ils sont alors aussi enregistrés en ligne, sans nom ni e-mail.</footer>
+</main>
+
+<style>
+#vue-plat .ph{width:100%;height:clamp(260px,48vw,520px);object-fit:cover}
+#vue-plat .w{display:grid;gap:26px;padding-block:22px 60px}.tete{display:grid;gap:12px;max-width:70ch}.tete .row{margin-top:4px}
+.info{font-weight:600}.deux{display:grid;gap:30px}@media(min-width:800px){.deux{grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:56px}}
+.port{display:flex;align-items:center;gap:10px;margin:12px 0}.port button{width:44px;height:44px;border-radius:50%;background:var(--soft);font-size:22px;font-weight:600}.port output{min-width:108px;text-align:center;font-weight:600}
+.ing{list-style:none;margin:0;padding:0}.ing label{display:grid;grid-template-columns:24px 1fr;gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--soft);cursor:pointer}
+.ing input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--red)}.ing input:checked+span{text-decoration:line-through;color:var(--mut)}
+.eta{margin:14px 0 0;padding:0;list-style:none;counter-reset:e;display:grid;gap:18px}.eta li{counter-increment:e;display:grid;grid-template-columns:38px 1fr;gap:12px}.eta li::before{content:counter(e);width:38px;height:38px;border-radius:50%;background:var(--bg);color:var(--ink);display:grid;place-items:center;font:800 18px Gabarito,sans-serif}
+.note{background:var(--soft);border-radius:14px;padding:14px 16px}.cr{font-size:14px;color:var(--mut)}
+</style>
+<main id="vue-plat" hidden></main>
+
+<script src="monde.js"></script><script src="recettes.js"></script>
+<script>{
+const $=i=>document.getElementById(i),NS='mappemiam-';
+const lire=k=>{try{return JSON.parse(localStorage.getItem(NS+k))||[]}catch{return[]}},garder=(k,v)=>{try{localStorage.setItem(NS+k,JSON.stringify(v))}catch{}},ecrire=(k,v)=>{garder(k,v);envoyer()};
+let fav=lire('favoris'),cuits=lire('cuisines'),sel=PLATS[0],zone='Monde',filtres=new Set(),port=4;
+const PAYS=[...new Map(PLATS.map(p=>[p.iso,p])).keys()].map(i=>PLATS.filter(p=>p.iso===i)),autres=p=>PAYS.find(l=>l[0].iso===p.iso),bascule=(l,id)=>l.includes(id)?l.filter(x=>x!==id):[...l,id];
+const duree=m=>m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+String(m%60).padStart(2,'0'):'');
+const NIV=['','Facile','Moyen','Pour un jour de repos'];
+const plat=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/g,'oe').replace(/ı/g,'i').toLowerCase();
+const img=(p,x='')=>`<img src="photos/${p.id}.jpg" alt="${p.nom}" ${x}>`;
+const coeur='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 4 12.6a5 5 0 0 1 7.1-7l.9.9.9-.9a5 5 0 0 1 7.1 7z"/></svg>';
+
+/* Carte : projection de Miller, la même que le fond de carte */
+const R=6381372,rad=Math.PI/180,XY=([la,lo])=>[(R*(lo-11.5)*rad+20004297)/40030869*900,(12671671-R*1.25*Math.log(Math.tan(Math.PI/4+.4*la*rad)))/19602063*440.7];
+const ZONES={Monde:[0,25,900,400],Europe:[[66,-14],[33,47]],Afrique:[[38,-27],[-36,52]],'Moyen-Orient':[[44,22],[12,62]],Asie:[[50,58],[-12,148]],'Amériques':[[58,-128],[-40,-32]],'Océanie':[[0,108],[-46,180]]};
+const boite=z=>{const b=ZONES[z];if(b.length===4)return b;const[a,c]=b.map(XY);return[a[0],a[1],c[0]-a[0],c[1]-a[1]]};
+const carte=$('carte');carte.innerHTML=Object.entries(MONDE).map(([k,d])=>`<path data-i="${k}" d="${d}"/>`).join('')+PAYS.map(([p])=>{const[x,y]=XY(p.ll);return`<circle data-p="${p.id}" cx="${x}" cy="${y}"/>`}).join('');
+const dessiner=()=>{const b=boite(zone);carte.setAttribute('viewBox',b.join(' '));const e=Math.max(b[2]/(carte.clientWidth||360),b[3]/(carte.clientHeight||190));
+ for(const c of [...carte.querySelectorAll('circle')]){const s=c.dataset.p===autres(sel)[0].id;c.setAttribute('r',(s?7:zone==='Monde'&&carte.clientWidth<700?3:4.5)*e);if(s)carte.append(c);c.setAttribute('stroke-width',1.5*e)}
+ for(const q of carte.querySelectorAll('path')){const p=PLATS.find(p=>p.iso===q.dataset.i);q.setAttribute('class',p?(p.iso===sel.iso?'s':'o'):'')}
+ $('zones').innerHTML=Object.keys(ZONES).map(z=>`<button class="b" data-z="${z}" aria-pressed="${z===zone}">${z}</button>`).join('')};
+carte.addEventListener('click',e=>{const iso=e.target.dataset?.i,direct=iso&&PLATS.find(p=>p.iso===iso);if(direct)return choisir(direct);
+ const m=carte.getScreenCTM().inverse(),pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);
+ choisir(PAYS.map(([p])=>{const[x,y]=XY(p.ll);return[Math.hypot(x-pt.x,y-pt.y),p]}).sort((a,b)=>a[0]-b[0])[0][1])});
+$('zones').addEventListener('click',e=>{const z=e.target.dataset.z;if(!z)return;zone=z;const g=$('zones').scrollLeft;if(z!=='Monde'&&sel.zone!==z)sel=PLATS.find(p=>p.zone===z);apercu();dessiner();$('zones').scrollLeft=g});
+const choisir=p=>{sel=p;const g=$('zones').scrollLeft;apercu();dessiner();$('zones').scrollLeft=g};
+const mini=(p,b)=>{const l=autres(p);return l.length<2?'':`<div class="mini">${l.filter(x=>b||x!==p).map(x=>b?`<button data-m="${x.id}" aria-pressed="${x===p}">${img(x)}<span>${x.nom}</span></button>`:`<a href="#${x.id}">${img(x)}<span>${x.nom}</span></a>`).join('')}</div>`};
+const apercu=()=>{$('apercu').innerHTML=img(sel)+`<div><span class="pays">${sel.pays}</span><h2>${sel.nom}</h2><p>${sel.txt}</p>${mini(sel,1)}<div class="row"><a class="b f" href="#${sel.id}">Voir la recette</a><button class="b" data-d="-1" aria-label="Pays précédent">Précédent</button><button class="b" data-d="1" aria-label="Pays suivant">Suivant</button></div></div>`};
+$('apercu').addEventListener('click',e=>{const m=e.target.closest('[data-m]');if(m){choisir(PLATS.find(p=>p.id===m.dataset.m));$('apercu').querySelector(`[data-m="${sel.id}"]`).focus({preventScroll:true});return}const d=+e.target.dataset.d;if(!d)return;const l=PAYS.filter(([p])=>zone==='Monde'||p.zone===zone);choisir(l[(l.indexOf(autres(sel))+d+l.length)%l.length][0]);$('apercu').querySelector(`[data-d="${d}"]`).focus({preventScroll:true})});
+
+/* Liste */
+const F={rapide:['Moins de 45 min',p=>p.min<45],facile:['Facile',p=>p.niv===1],veg:['Végétarien',p=>p.tags.includes('veg')],sansporc:['Sans porc',p=>!p.tags.includes('porc')],favoris:['Mes favoris',p=>fav.includes(p.id)]};
+const trouves=()=>{const q=plat($('q').value.trim());return PLATS.filter(p=>[...filtres].every(f=>F[f][1](p))&&(!q||plat([p.nom,p.pays,p.zone,...p.ing.map(i=>i[2])].join(' ')).includes(q)))};
+const btnFav=p=>`<button class="fav" data-f="${p.id}" aria-pressed="${fav.includes(p.id)}" aria-label="${p.nom} en favori">${coeur}</button>`;
+const liste=()=>{const l=trouves();$('nb').textContent=l.length?l.length+(l.length>1?' plats':' plat')+' dans '+new Set(l.map(p=>p.iso)).size+' pays':'Aucun plat ne correspond. Enlève un filtre ou essaie un autre mot.';
+ $('grille').innerHTML=l.map(p=>`<article class="c"><a href="#${p.id}">${img(p,'loading="lazy"')}<h3>${p.nom}</h3><p>${p.pays} · ${duree(p.min)}</p></a>${btnFav(p)}</article>`).join('')};
+const chips=()=>{$('filtres').innerHTML=Object.entries(F).map(([k,[n]])=>`<button class="b" data-k="${k}" aria-pressed="${filtres.has(k)}">${n}</button>`).join('')};
+$('filtres').addEventListener('click',e=>{const k=e.target.dataset.k;if(!k)return;filtres.has(k)?filtres.delete(k):filtres.add(k);e.target.setAttribute('aria-pressed',filtres.has(k));liste()});
+$('q').addEventListener('input',liste);
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-f]');if(!b)return;fav=bascule(fav,b.dataset.f);ecrire('favoris',fav);b.setAttribute('aria-pressed',fav.includes(b.dataset.f));if(filtres.has('favoris')&&b.closest('#grille'))liste()});
+$('hasard').addEventListener('click',()=>{const l=trouves().length?trouves():PLATS;location.hash=l[Math.floor(Math.random()*l.length)].id});
+
+/* Passeport */
+const passeport=()=>{const fait=l=>l.filter(p=>cuits.includes(p.id)).length,n=PAYS.filter(fait).length;$('pt').textContent=n?`${n} pays cuisiné${n>1?'s':''} sur ${PAYS.length}`:'Ton passeport attend son premier tampon';$('pj').style.width=n/PAYS.length*100+'%';
+ $('tampons').innerHTML=PAYS.map(l=>{const f=fait(l),p=l.find(p=>!cuits.includes(p.id))||l[0];return`<a href="#${p.id}" class="${f?'ok':''}">${p.pays}<small>${f}/${l.length}</small></a>`}).join('')};
+
+/* Sauvegarde en ligne par code (Supabase). La clé publique est faite pour être visible : la base n'accepte que 3 fonctions. */
+const SB='https://rtfhgmhtmsjemjykgywf.supabase.co/rest/v1/rpc/',CLE='sb_publishable_TquEI_SRr_5RRw8zNblrwA_9ypRbYXd';
+const rpc=async(f,d)=>{const r=await fetch(SB+f,{method:'POST',headers:{apikey:CLE,'Content-Type':'application/json'},body:JSON.stringify(d)});if(!r.ok)throw Error(r.status);return r.json()};
+let code=String(lire('code')),attente=lire('attente')===true,tour=0,minuterie,msg='';
+const beau=c=>c.match(/.{1,4}/g).join('-'),union=(a,b)=>[...new Set([...a,...b])];
+async function pousser(){const t=tour;try{const ok=await rpc('carnet_ecrire',{p_code:code,p_favoris:fav,p_cuisines:cuits});if(ok&&t===tour)garder('attente',attente=false);return ok}catch{return null}}
+function envoyer(){if(!code)return;tour++;garder('attente',attente=true);clearTimeout(minuterie);minuterie=setTimeout(pousser,800)}
+const prendre=(d,fusion)=>{fav=fusion?union(fav,d.favoris):d.favoris;cuits=fusion?union(cuits,d.cuisines):d.cuisines;garder('favoris',fav);garder('cuisines',cuits);
+ if(!$('vue-accueil').hidden){liste();passeport()}else if($('cuit')){const i=location.hash.slice(1),p=PLATS.find(p=>p.id===i);if(p){const f=fav.includes(i);$('cuit').textContent=btnCuit(p);$('cuit').setAttribute('aria-pressed',cuits.includes(i));$('favp').textContent=f?'En favori':'Ajouter aux favoris';$('favp').setAttribute('aria-pressed',f)}}};
+const tirer=async()=>{if(!code)return;try{const d=await rpc('carnet_lire',{p_code:code});if(!d)return;const f=attente;prendre(d,f);if(f)pousser()}catch{}};
+const sauve=()=>{$('sauve').innerHTML=(code?`<h3>Ton code de sauvegarde</h3><output id="code">${beau(code)}</output><p>Note-le : il retrouve tes favoris et tes tampons sur un autre appareil. Garde-le pour toi, il n’y a pas d’autre moyen de les récupérer.</p><div class="row"><button class="b" data-s="copier">Copier le code</button><button class="b v" data-s="oublier">Oublier sur cet appareil</button></div>`
+ :`<h3>Garde ton passeport</h3><p>Crée un code pour retrouver tes favoris et tes tampons sur un autre téléphone. Sans compte ni e-mail.</p><button class="b" data-s="creer">Créer mon code</button><form><input id="saisie" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="J’ai déjà un code" aria-label="Ton code de sauvegarde"><button class="b v">Retrouver</button></form>`)+`<p role="status" id="etat"></p>`;$('etat').textContent=msg;msg=''};
+$('sauve').addEventListener('click',async e=>{const b=e.target.closest('[data-s]');if(!b)return;const a=b.dataset.s;
+ if(a==='copier'){try{await navigator.clipboard.writeText(beau(code));$('etat').textContent='Code copié.'}catch{$('etat').textContent='Copie impossible ici : appuie longuement sur le code.'}}
+ if(a==='oublier'){clearTimeout(minuterie);if(attente&&!await pousser()){$('etat').textContent='Tes derniers changements ne sont pas encore sauvegardés. Réessaie avec du réseau.';return}code='';garder('code','');garder('attente',attente=false);msg='Code retiré de cet appareil. Tes données y restent.';sauve()}
+ if(a==='creer'){b.disabled=true;const f=fav,c=cuits;try{code=await rpc('carnet_creer',{p_favoris:f,p_cuisines:c});garder('code',code);if(f!==fav||c!==cuits)envoyer();msg='C’est sauvegardé.';sauve()}catch{b.disabled=false;$('etat').textContent='La sauvegarde n’a pas marché. Vérifie ta connexion et réessaie.'}}});
+$('sauve').addEventListener('submit',async e=>{e.preventDefault();const c=$('saisie').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==16){$('etat').textContent='Un code fait 16 caractères.';return}
+ try{const d=await rpc('carnet_lire',{p_code:c});if(!d){$('etat').textContent='Ce code n’existe pas. Vérifie les caractères.';return}code=c;garder('code',c);prendre(d,true);envoyer();msg='Passeport retrouvé.';sauve()}catch{$('etat').textContent='Pas de réponse. Vérifie ta connexion et réessaie.'}});
+addEventListener('online',tirer);
+
+/* Recette */
+const nombre=n=>{const e=Math.floor(n),f=n-e,g={.25:'¼',.5:'½',.75:'¾'}[f];return g?(e||'')+g:String(Math.round(n*10)/10).replace('.',',')};
+const qte=([q,u,n])=>{if(!q)return n[0].toUpperCase()+n.slice(1);let v=q*port/4;if(u==='g')v=v>=50?Math.round(v/5)*5:Math.round(v);else if(u==='cl')v=Math.round(v);else v=Math.max(.25,Math.round(v*4)/4);
+ if(u==='g'&&v>=1000){v/=1000;return`<b>${String(v).replace('.',',')} kg</b> ${n}`}
+ u=u.replace(/^(bouquet|tranche|dose|botte)s?$/,(_,m)=>m+(v>=2?'s':''));return`<b>${nombre(v)}${u?' '+u:''}</b> ${n}`};
+const ings=p=>{const c=[...document.querySelectorAll('#ings input')].map(i=>i.checked);$('ings').innerHTML=p.ing.map((i,k)=>`<li><label><input type="checkbox" id="ing-${k}" ${c[k]?'checked':''}><span>${qte(i)}</span></label></li>`).join('');$('np').textContent=port+(port>1?' personnes':' personne')};
+const btnCuit=p=>cuits.includes(p.id)?'Tamponné, bravo':'Je l’ai cuisiné';
+const recette=p=>{port=4;$('vue-plat').innerHTML=img(p,'class="ph"')+`<div class="w"><div class="tete"><span class="pays">${p.pays}</span><h1>${p.nom}</h1><p class="info">${duree(p.min)} · ${NIV[p.niv]}${p.tags.includes('veg')?' · Végétarien':''}${p.tags.includes('porc')?' · Contient du porc':''}</p><p>${p.txt}</p>
+<div class="row"><button class="b f" id="cuit" aria-pressed="${cuits.includes(p.id)}">${btnCuit(p)}</button><button class="b" id="favp" aria-pressed="${fav.includes(p.id)}">${fav.includes(p.id)?'En favori':'Ajouter aux favoris'}</button><a class="b" href="#plats">Retour aux plats</a></div></div>
+${p.note?`<p class="note"><b>À savoir.</b> ${p.note}</p>`:''}
+<div class="deux"><section><h2>Ingrédients</h2><div class="port"><button id="moins" aria-label="Une personne de moins">−</button><output id="np"></output><button id="plus" aria-label="Une personne de plus">+</button></div><ul class="ing" id="ings"></ul></section>
+<section><h2>Préparation</h2><ol class="eta">${p.eta.map(e=>`<li><span>${e}</span></li>`).join('')}</ol></section></div>
+${autres(p).length>1?`<section><h2>${p.pays} : à goûter aussi</h2>${mini(p)}</section>`:''}
+<p class="cr">Photo : ${p.credit[0]}, ${p.credit[1]}, recadrée. <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(p.credit[2])}" target="_blank" rel="noopener">Voir l’original sur Wikimedia Commons</a></p></div>`;ings(p);
+ $('moins').onclick=()=>{if(port>1){port--;ings(p)}};$('plus').onclick=()=>{if(port<20){port++;ings(p)}};
+ $('cuit').onclick=()=>{cuits=bascule(cuits,p.id);ecrire('cuisines',cuits);$('cuit').textContent=btnCuit(p);$('cuit').setAttribute('aria-pressed',cuits.includes(p.id))};
+ $('favp').onclick=()=>{fav=bascule(fav,p.id);ecrire('favoris',fav);const f=fav.includes(p.id);$('favp').textContent=f?'En favori':'Ajouter aux favoris';$('favp').setAttribute('aria-pressed',f)}};
+
+const route=()=>{const h=location.hash.slice(1),p=PLATS.find(p=>p.id===h);$('vue-accueil').hidden=!!p;$('vue-plat').hidden=!p;
+ if(p){sel=p;zone='Monde';recette(p);scrollTo(0,0)}else{apercu();dessiner();liste();passeport();const c=['plats','passeport'].includes(h)&&$(h);c?c.scrollIntoView():scrollTo(0,0)}};
+chips();addEventListener('hashchange',route);new ResizeObserver(()=>{if(!$('vue-accueil').hidden)dessiner()}).observe(document.body);route();sauve();tirer();
+/*PWA*/if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});/*/PWA*/
+}</script>
+</body></html>
