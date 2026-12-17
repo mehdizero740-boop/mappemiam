@@ -3444,7 +3444,31 @@ const PLATS=[
  ing:[[4,'','bananes mûres mais fermes'],[40,'cl','crème de coco'],[40,'g','sucre'],[0.25,'c. à c.','sel'],[1,'','citron vert (zeste)']],
  eta:["Épluche les bananes et coupe-les en tronçons ou en biais.","Chauffe la crème de coco avec le sucre et le sel sans la faire bouillir.","Ajoute les bananes et laisse frémir 5 à 8 minutes, juste pour qu’elles s’attendrissent.","Râpe un peu de zeste de citron vert et sers tiède, dans des bols."],
  note:"Sans gluten. Ne fais pas bouillir la crème de coco, elle se sépare.",
- credit:["Susan Slater","CC BY-SA 4.0","Kluai_buat_chi.jpg"]}
+ credit:["Susan Slater","CC BY-SA 4.0","Kluai_buat_chi.jpg"]},
+{id:'curry-funafuti',iso:'TV',nom:'Curry de porc au riz',min:120,niv:1,tags:['porc'],
+ txt:"Des morceaux de porc avec l’os, mijotés au curry avec pommes de terre et carottes, servis sur un dôme de riz blanc. Le repas de midi des cantines de Funafuti, où le cochon reste la viande des fêtes.",
+ ing:[[1000,'g','travers ou échine de porc en morceaux'],[3,'c. à s.','poudre de curry'],[2,'','oignons'],[4,'','gousses d’ail'],[20,'g','gingembre'],[3,'','pommes de terre'],[2,'','carottes'],[20,'cl','lait de coco'],[2,'c. à s.','huile'],[1,'c. à c.','sel'],[300,'g','riz']],
+ eta:["Fais dorer le porc dans l’huile, puis retire-le.","Fais revenir oignons, ail et gingembre, ajoute le curry et remue 1 minute.","Remets la viande, couvre d’eau à hauteur, sale et laisse mijoter 1 heure à couvert.","Ajoute pommes de terre et carottes en gros morceaux et le lait de coco. Cuis 30 minutes à découvert.","Sers avec le riz blanc."],
+ note:"Le porc doit être cuit à cœur. Attention aux petits os. Sans gluten si le curry l’est.",
+ credit:["INABA Tomoaki","CC BY-SA 2.0","Tuvalu_Inaba-14.jpg"]},
+{id:'poisson-grille-majuro',iso:'MH',nom:'Poisson de récif grillé, sauce soja',min:40,niv:1,tags:[],
+ txt:"Un poisson du lagon grillé entier, à tremper dans la sauce soja au citron, avec du riz et des petits poissons marinés. À Majuro, la table du soir porte la trace des années japonaises.",
+ ing:[[2,'','poissons de récif entiers vidés (vivaneau, mérou)'],[8,'c. à s.','sauce soja'],[2,'','citrons verts'],[3,'','gousses d’ail'],[20,'g','gingembre'],[1,'','petit piment'],[2,'c. à s.','huile'],[0.5,'c. à c.','sel'],[300,'g','riz']],
+ eta:["Entaille les poissons, frotte-les d’huile, de sel et d’ail écrasé.","Grille-les 8 à 10 minutes par côté sur la braise ou sous le gril du four.","Mélange sauce soja, jus de citron vert, gingembre râpé et piment émincé.","Sers le poisson avec le riz et la sauce à part."],
+ note:"Contient du poisson et du soja (et souvent du gluten). Attention aux arêtes. Dans les lagons tropicaux, certains poissons transmettent la ciguatera : achète une espèce contrôlée.",
+ credit:["Christopher Johnson from Tokyo, Japan","CC BY-SA 2.0","Marshall_Islands_PICT0409_(4745369944).jpg"]},
+{id:'potiron-coco-marshall',iso:'MH',nom:'Potiron à la crème de coco',min:35,niv:1,tags:['veg'],
+ txt:"Du potiron cuit tendre, nappé de crème de coco épaisse à peine salée. Sur les atolls Marshall, il accompagne le riz, le poisson cru et le poisson séché.",
+ ing:[[1000,'g','potiron ou courge musquée'],[40,'cl','crème de coco'],[0.5,'c. à c.','sel'],[1,'','oignon vert (facultatif)']],
+ eta:["Épluche le potiron, retire les graines et coupe-le en gros cubes.","Cuis-le 15 à 20 minutes à la vapeur ou à l’eau salée, jusqu’à ce qu’il soit tendre.","Chauffe doucement la crème de coco avec le sel, sans la faire bouillir.","Verse-la sur le potiron égoutté et parsème d’oignon vert."],
+ note:"Sans gluten.",
+ credit:["Christopher Johnson from Tokyo, Japan","CC BY-SA 2.0","Marshall_Islands_PICT0650_(4776527309).jpg"]},
+{id:'barbecue-peleliu',iso:'PW',pays:'Palaos',zone:'Océanie',ll:[7.2,134.4],nom:'Barbecue de Peleliu',min:180,niv:2,tags:['porc'],
+ txt:"Du poulet mariné au soja, des brochettes de bœuf aux poivrons et des travers de porc, cuits ensemble sur une grande grille. Aux Palaos, c’est ainsi qu’on accueille les visiteurs, comme à Peleliu.",
+ ing:[[1000,'g','hauts de cuisse de poulet désossés'],[600,'g','bœuf à griller'],[1000,'g','travers de porc'],[2,'','poivrons'],[1,'','oignon'],[25,'cl','sauce soja'],[80,'g','sucre roux'],[6,'','gousses d’ail'],[30,'g','gingembre'],[2,'','citrons verts']],
+ eta:["Mélange sauce soja, sucre, ail écrasé, gingembre râpé et jus des citrons verts.","Coupe le poulet en morceaux. Coupe le bœuf, les poivrons et l’oignon en cubes et monte-les sur des brochettes.","Fais mariner poulet, brochettes et travers dans la sauce au moins 2 heures au frais.","Cuis les travers 1 heure au four à 160 °C, couverts, pour les attendrir.","Termine le tout sur un barbecue bien chaud : 12 à 15 minutes pour le poulet, 8 minutes pour les brochettes, 10 minutes pour les travers, en arrosant de marinade."],
+ note:"Contient du soja (et souvent du gluten). Le poulet et le porc doivent être cuits à cœur. Jette la marinade qui a touché la viande crue, ou fais-la bouillir avant de t’en servir pour arroser.",
+ credit:["U.S. Marine Corps photo by Cpl. Casandra Marrero","domaine public","Peleliu_locals_welcome_all_MCED-Palau_Marines_and_Sailors_to_the_island_(7693994).jpg"]}
 ];
 /* Complète pays, zone et position, puis range les plats d'un même pays ensemble */
 {const un={};for(const p of PLATS)if(p.pays)un[p.iso]??=p;for(const p of PLATS)if(!p.pays){const{pays,zone,ll}=un[p.iso];Object.assign(p,{pays,zone,ll})}
