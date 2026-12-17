@@ -40,7 +40,7 @@ header a{font:800 22px Gabarito,sans-serif;text-decoration:none}header nav{displ
 @media(min-width:760px){.ap{grid-template-columns:1fr 1fr}.ap>img{height:100%;min-height:270px}.ap>div{padding:28px}}
 </style>
 <section class="hero"><div class="w">
-<h1>Touche un pays, goûte son plat</h1>
+<h1>Touche un pays, goûte son plat</h1><button id="pdj"></button>
 <div id="cadre"><svg id="carte" role="img" aria-label="Carte du monde des plats. Utilise les boutons Précédent et Suivant pour parcourir les pays."></svg>
 <div class="zo"><button class="b" id="zplus" aria-label="Zoomer">+</button><button class="b" id="zmoins" aria-label="Dézoomer">−</button></div></div>
 <div class="scroll" id="zones" aria-label="Aller à une région"></div>
@@ -66,6 +66,14 @@ header a{font:800 22px Gabarito,sans-serif;text-decoration:none}header nav{displ
 <style>
 .pass{background:var(--on);color:var(--bg);padding-block:28px}.pass .w{display:grid;gap:14px}
 #pmap{width:100%;height:auto;max-width:860px;display:block}#pmap path{fill:color-mix(in srgb,var(--bg) 24%,var(--on));stroke:var(--on);stroke-width:.5;vector-effect:non-scaling-stroke}#pmap path.o{fill:var(--bg)}
+.jour{display:inline-flex;align-items:center;gap:6px;justify-self:start;background:var(--red);color:var(--redink);border-radius:99px;padding:3px 12px;font-size:13px;font-weight:700;letter-spacing:.02em}
+#pdj{justify-self:start;text-align:start;font-weight:600;padding:2px 0;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;min-height:32px}#pdj b{font-weight:800}
+#badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-bottom:24px}
+.bd{display:grid;justify-items:center;text-align:center;gap:6px;padding:14px 10px;border-radius:18px;background:var(--soft)}.bd h3{font-size:16px}.bd p{font-size:13px;line-height:1.3;color:var(--mut)}
+.md{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font:800 22px Gabarito,sans-serif;border:3px dashed var(--mut);color:var(--mut)}.md svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.bd.ok{background:var(--on);color:var(--bg)}.bd.ok p{color:inherit;opacity:.8}.bd.ok .md{border:3px double var(--page);background:var(--red);color:#fff;transform:rotate(-8deg)}
+.bd progress{width:80%;height:6px;appearance:none;border:0;border-radius:9px;background:color-mix(in srgb,var(--mut) 30%,transparent);overflow:hidden}.bd progress::-webkit-progress-bar{background:transparent}.bd progress::-webkit-progress-value{background:var(--red);border-radius:9px}.bd progress::-moz-progress-bar{background:var(--red)}
+#toast{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9;background:var(--on);color:var(--bg);border-radius:18px;padding:12px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 30px #0005;width:min(92vw,420px);animation:monte .35s ease-out}#toast a{color:inherit;font-weight:700;white-space:nowrap}@keyframes monte{from{opacity:0;transform:translate(-50%,20px)}}
 .tps{padding-block:32px}.tps .w{display:grid;gap:18px}.tps .b[data-r] small{font-size:14px;opacity:.75;font-variant-numeric:tabular-nums}.tps h2+p{margin-top:-8px;color:var(--mut)}
 #tampons{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:18px 14px;justify-items:center;margin-bottom:22px}
 .tp{--c:var(--red);--t:var(--page);position:relative;width:146px;height:146px;display:grid;align-content:center;justify-items:center;gap:5px;padding:14px;text-align:center;text-decoration:none;color:var(--c);border:3px solid var(--c);border-radius:50%;transform:rotate(var(--a))}
@@ -88,6 +96,7 @@ footer{padding-block:24px 40px;font-size:14px;color:var(--mut)}
 <main id="vue-passeport" hidden>
 <section class="pass"><div class="w"><h1 id="pt"></h1><p id="ps"></p><svg id="pmap" viewBox="0 25 900 400" role="img" aria-label="Carte des pays déjà cuisinés"></svg></div></section>
 <section class="tps"><div class="w"><div id="tampons"></div>
+<h2 id="bt">Badges</h2><div id="badges"></div>
 <h2>Encore à goûter</h2><div class="scroll" id="regions" aria-label="Choisir une région"></div><div id="reste"></div></div></section>
 <section class="pass"><div class="w"><div class="sauve" id="sauve"></div></div></section>
 </main>
@@ -109,8 +118,9 @@ footer{padding-block:24px 40px;font-size:14px;color:var(--mut)}
 <script>{
 const $=i=>document.getElementById(i),NS='mappemiam-';
 const lire=k=>{try{return JSON.parse(localStorage.getItem(NS+k))||[]}catch{return[]}},garder=(k,v)=>{try{localStorage.setItem(NS+k,JSON.stringify(v))}catch{}},ecrire=(k,v)=>{garder(k,v);envoyer()};
-let fav=lire('favoris'),cuits=lire('cuisines'),sel=PLATS[0],zone='Monde',filtres=new Set(),port=4;
+let fav=lire('favoris'),cuits=lire('cuisines'),sel=null,zone='Monde',filtres=new Set(),port=4;
 const PAYS=[...new Map(PLATS.map(p=>[p.iso,p])).keys()].map(i=>PLATS.filter(p=>p.iso===i)),autres=p=>PAYS.find(l=>l[0].iso===p.iso),bascule=(l,id)=>l.includes(id)?l.filter(x=>x!==id):[...l,id];
+const JOUR=(()=>{const n=new Date(),d=Math.floor(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())/864e5);return PLATS[(d*367+13)%PLATS.length]})();sel=JOUR;
 const duree=m=>m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+String(m%60).padStart(2,'0'):'');
 const NIV=['','Facile','Moyen','Pour un jour de repos'];
 const plat=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/g,'oe').replace(/ı/g,'i').toLowerCase();
@@ -158,7 +168,8 @@ carte.addEventListener('click',e=>{if(bouge)return;const[x,y]=enCarte(e.clientX,
 $('zones').addEventListener('click',e=>{const z=e.target.dataset.z;if(!z)return;zone=z;const g=$('zones').scrollLeft;if(z!=='Monde'&&sel.zone!==z)sel=PLATS.find(p=>p.zone===z);apercu();dessiner();versZone();$('zones').scrollLeft=g});
 const choisir=p=>{sel=p;if(zone!=='Monde'&&p.zone!==zone)zone='Monde';const g=$('zones').scrollLeft;apercu();dessiner();$('zones').scrollLeft=g};
 const mini=(p,b)=>{const l=autres(p);return l.length<2?'':`<div class="mini">${l.filter(x=>b||x!==p).map(x=>b?`<button data-m="${x.id}" aria-pressed="${x===p}">${img(x)}<span>${x.nom}</span></button>`:`<a href="#${x.id}">${img(x)}<span>${x.nom}</span></a>`).join('')}</div>`};
-const apercu=()=>{$('apercu').innerHTML=img(sel)+`<div><span class="pays">${sel.pays}</span><h2>${sel.nom}</h2><p>${sel.txt}</p>${mini(sel,1)}<div class="row"><a class="b f" href="#${sel.id}">Voir la recette</a><button class="b" data-d="-1" aria-label="Pays précédent">Précédent</button><button class="b" data-d="1" aria-label="Pays suivant">Suivant</button></div></div>`};
+$('pdj').innerHTML=`Plat du jour : <b>${JOUR.nom}</b>, ${JOUR.pays}`;$('pdj').onclick=()=>{if(zone!=='Monde'&&JOUR.zone!==zone)zone='Monde';choisir(JOUR);vers(...XY(JOUR.ll),Math.min(vue.e,fond()/2.5));$('apercu').scrollIntoView({block:'nearest',behavior:'smooth'})};
+const apercu=()=>{$('apercu').innerHTML=img(sel)+`<div>${sel===JOUR?'<span class="jour">Plat du jour</span>':''}<span class="pays">${sel.pays}</span><h2>${sel.nom}</h2><p>${sel.txt}</p>${mini(sel,1)}<div class="row"><a class="b f" href="#${sel.id}">Voir la recette</a><button class="b" data-d="-1" aria-label="Pays précédent">Précédent</button><button class="b" data-d="1" aria-label="Pays suivant">Suivant</button></div></div>`};
 $('apercu').addEventListener('click',e=>{const m=e.target.closest('[data-m]');if(m){choisir(PLATS.find(p=>p.id===m.dataset.m));$('apercu').querySelector(`[data-m="${sel.id}"]`).focus({preventScroll:true});return}const d=+e.target.dataset.d;if(!d)return;const l=PAYS.filter(([p])=>zone==='Monde'||p.zone===zone);choisir(l[(l.indexOf(autres(sel))+d+l.length)%l.length][0]);if(fond()/vue.e>1.02)vers(...XY(sel.ll),vue.e);$('apercu').querySelector(`[data-d="${d}"]`).focus({preventScroll:true})});
 
 /* Liste */
@@ -197,7 +208,17 @@ const passeport=()=>{const ok=PAYS.filter(faits).map(l=>[Math.max(...l.map(p=>cu
  $('ps').textContent=n?`${np} plat${np>1?'s':''} au total${nc?`, ${nc} pays complet${nc>1?'s':''}`:''}.`:`${PAYS.length} pays à goûter. Chaque pays cuisiné s’allume sur la carte.`;
  const s=new Set(ok.map(l=>l[0].iso));$('pmap').innerHTML=Object.entries(MONDE).map(([k,d])=>`<path d="${d}"${s.has(k)?' class="o"':''}/>`).join('')+PETITS.filter(p=>s.has(p.iso)).map(p=>{const[x,y]=XY(p.ll);return`<path class="o" d="M${x-3},${y}a3,3 0 1 0 6,0a3,3 0 1 0 -6,0Z"/>`}).join('');
  $('tampons').className=n?'':'debut';$('tampons').innerHTML=n?ok.map(tampon).join(''):`<div class="tp vide" style="--a:-6deg;flex:none"><b>Ton premier tampon</b></div><div><p>Cuisine un plat, puis touche « Je l’ai cuisiné » sur sa recette. Le tampon du pays arrive ici.</p><button class="b f" id="premier">Un plat au hasard</button></div>`;
- if(!n)$('premier').onclick=()=>$('hasard').click();neuf='';regions()};
+ if(!n)$('premier').onclick=()=>$('hasard').click();neuf='';badges();regions()};
+const IC={leaf:'<path d="M5 19C5 10 11 5 20 4c0 9-5 15-14 15M5 19l8-8"/>',clock:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',sab:'<path d="M6 3h12M6 21h12M7 3c0 6 10 6 10 9s-10 3-10 9M17 3c0 6-10 6-10 9s10 3 10 9"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>'};
+const BADGES=(()=>{const P=()=>PAYS.filter(faits),C=f=>PLATS.filter(p=>cuits.includes(p.id)&&f(p)).length,R={Europe:'EU',Afrique:'AF','Moyen-Orient':'MO',Asie:'AS','Amériques':'AM','Océanie':'OC'},de={Europe:'d’Europe',Afrique:'d’Afrique','Moyen-Orient':'du Moyen-Orient',Asie:'d’Asie','Amériques':'des Amériques','Océanie':'d’Océanie'};
+ return[['premier','Premier tampon','Cuisiner un premier pays','1',()=>P().length,1],['valise','Valise prête','10 pays cuisinés','10',()=>P().length,10],['g25','Grand voyageur','25 pays cuisinés','25',()=>P().length,25],['g50','Globe-trotteur','50 pays cuisinés','50',()=>P().length,50],['g100','Citoyen du monde','100 pays cuisinés','100',()=>P().length,100],['g200','Tour du monde','Les 200 pays','globe',()=>P().length,PAYS.length],
+ ['six','Six régions','Un pays dans chaque région','6',()=>new Set(P().map(l=>l[0].zone)).size,6],['trio','Trio gagnant','Les 3 plats d’un même pays','3',()=>Math.max(0,...PAYS.filter(l=>l.length>=3).map(faits)),3],
+ ['veg','Main verte','10 plats végétariens','leaf',()=>C(p=>p.tags.includes('veg')),10],['express','Express','10 plats de moins de 45 min','clock',()=>C(p=>p.min<45),10],['patience','Patience d’or','5 plats « pour un jour de repos »','sab',()=>C(p=>p.niv===3),5],
+ ...Object.keys(R).map(z=>['r'+R[z],'Tour '+de[z],'10 pays '+de[z],R[z],()=>P().filter(l=>l[0].zone===z).length,10])]})();
+const gagnes=()=>BADGES.filter(b=>b[4]()>=b[5]).map(b=>b[0]);
+const badges=()=>{const g=gagnes();$('bt').textContent=`Badges ${g.length}/${BADGES.length}`;
+ $('badges').innerHTML=BADGES.map(([id,n,d,ic,f,m])=>{const v=Math.min(f(),m),ok=v>=m;return`<div class="bd${ok?' ok':''}"><span class="md" aria-hidden="true">${IC[ic]?`<svg viewBox="0 0 24 24">${IC[ic]}</svg>`:ic}</span><h3>${n}</h3><p>${d}</p>${ok?'':`<progress max="${m}" value="${v}" aria-label="${v} sur ${m}"></progress><p>${v}/${m}</p>`}</div>`}).join('')};
+let toastT;const toast=h=>{const t=$('toast');t.innerHTML=h;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,6000)};
 const regions=()=>{const g=$('regions').scrollLeft,z=Object.keys(ZONES).slice(1),de=r=>PAYS.filter(([p])=>p.zone===r);
  $('regions').innerHTML=z.map(r=>`<button class="b" data-r="${r}" aria-pressed="${r===region}">${r} <small>${de(r).filter(faits).length}/${de(r).length}</small></button>`).join('');$('regions').scrollLeft=g;
  const l=de(region).filter(l=>!faits(l)).sort((a,b)=>a[0].pays.localeCompare(b[0].pays,'fr'));$('reste').innerHTML=l.map(([p])=>`<a class="b" href="#${p.id}">${p.pays}</a>`).join('')||'<p>Région terminée : tu as cuisiné tous ces pays.</p>'};
@@ -238,13 +259,14 @@ ${p.note?`<p class="note"><b>À savoir.</b> ${p.note}</p>`:''}
 ${autres(p).length>1?`<section><h2>${p.pays} : à goûter aussi</h2>${mini(p)}</section>`:''}
 <p class="cr">Photo : ${p.credit[0]}, ${p.credit[1]}, recadrée. <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(p.credit[2])}" target="_blank" rel="noopener">Voir l’original sur Wikimedia Commons</a></p></div>`;ings(p);
  $('moins').onclick=()=>{if(port>1){port--;ings(p)}};$('plus').onclick=()=>{if(port<20){port++;ings(p)}};
- $('cuit').onclick=()=>{cuits=bascule(cuits,p.id);ecrire('cuisines',cuits);$('cuit').textContent=btnCuit(p);$('cuit').setAttribute('aria-pressed',cuits.includes(p.id));$('voirp').hidden=!cuits.includes(p.id);neuf=cuits.includes(p.id)?p.iso:''};
+ $('cuit').onclick=()=>{const av=gagnes();cuits=bascule(cuits,p.id);const nv=BADGES.filter(b=>gagnes().includes(b[0])&&!av.includes(b[0]));if(nv.length)toast(`<span>Badge gagné : <b>${nv.map(b=>b[1]).join(', ')}</b></span><a href="#passeport">Voir</a>`);ecrire('cuisines',cuits);$('cuit').textContent=btnCuit(p);$('cuit').setAttribute('aria-pressed',cuits.includes(p.id));$('voirp').hidden=!cuits.includes(p.id);neuf=cuits.includes(p.id)?p.iso:''};
  $('favp').onclick=()=>{fav=bascule(fav,p.id);ecrire('favoris',fav);const f=fav.includes(p.id);$('favp').textContent=f?'En favori':'Ajouter aux favoris';$('favp').setAttribute('aria-pressed',f)}};
 
-const route=()=>{const h=location.hash.slice(1),p=PLATS.find(p=>p.id===h),pp=h==='passeport';$('vue-accueil').hidden=!!p||pp;$('vue-passeport').hidden=!pp;$('vue-plat').hidden=!p;$('pied').hidden=!!p;
+const route=()=>{$('toast').hidden=true;const h=location.hash.slice(1),p=PLATS.find(p=>p.id===h),pp=h==='passeport';$('vue-accueil').hidden=!!p||pp;$('vue-passeport').hidden=!pp;$('vue-plat').hidden=!p;$('pied').hidden=!!p;
  const n=document.querySelector('header [href="#passeport"]');pp?n.setAttribute('aria-current','page'):n.removeAttribute('aria-current');
  if(p){if(vue&&autres(p)!==autres(sel))[vue.x,vue.y]=XY(p.ll);sel=p;if(p.zone!==zone)zone='Monde';recette(p);scrollTo(0,0)}else if(pp){passeport();scrollTo(0,0)}else{apercu();dessiner();liste();h==='plats'?$('plats').scrollIntoView():scrollTo(0,0)}};
 chips();addEventListener('hashchange',route);new ResizeObserver(()=>{if(!$('vue-accueil').hidden)dessiner()}).observe(document.body);route();sauve();tirer();
 /*PWA*/if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});/*/PWA*/
 }</script>
+<div id="toast" role="status" hidden></div>
 </body></html>
