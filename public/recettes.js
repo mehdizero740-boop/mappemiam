@@ -3504,7 +3504,31 @@ const PLATS=[
  ing:[[1200,'g','omble chevalier (ou saumon) en darnes'],[4,'c. à s.','huile d’olive'],[3,'','gousses d’ail'],[1,'bouquet','aneth ou persil'],[1,'c. à c.','sel'],[1,'c. à c.','poivre'],[1,'','citron'],[800,'g','pommes de terre']],
  eta:["Préchauffe le four à 200 °C et coupe les pommes de terre en quartiers.","Fais rôtir les pommes de terre 15 minutes avec un peu d’huile.","Pose les darnes sur une plaque huilée, arrose d’huile, ajoute l’ail haché, les herbes, le sel et le poivre.","Enfourne 12 à 15 minutes : la chair doit se détacher de l’arête.","Arrose de jus de citron et sers avec les pommes de terre."],
  note:"Contient du poisson. Attention aux arêtes.",
- credit:["claire rowland","CC BY 2.0","Arctic char (i think) (6150016108).jpg"]}
+ credit:["claire rowland","CC BY 2.0","Arctic char (i think) (6150016108).jpg"]},
+{id:'mataba',iso:'KM',nom:'Mataba',min:90,niv:2,tags:['veg'],
+ txt:"Des feuilles de manioc pilées puis mijotées longuement dans le lait de coco : c’est le plat vert de tous les repas comoriens, souvent servi avec du poisson ou du riz. La photo montre un plat très proche, préparé aux Philippines.",
+ ing:[[500,'g','feuilles de manioc pilées (surgelées en épicerie africaine)'],[60,'cl','lait de coco'],[1,'','oignon'],[3,'','gousses d’ail'],[1,'','petit piment'],[1,'c. à c.','sel'],[2,'c. à s.','huile']],
+ eta:["Si les feuilles sont fraîches, pile-les finement et rince-les.","Fais-les cuire 30 minutes dans de l’eau bouillante salée, puis égoutte-les : cela retire leur amertume.","Fais revenir l’oignon et l’ail hachés dans l’huile 5 minutes.","Ajoute les feuilles, le lait de coco et le piment entier.","Laisse mijoter à feu doux 45 minutes en remuant souvent, jusqu’à une purée épaisse et fondante.","Sale et sers avec du riz ou du poisson grillé."],
+ note:"Les feuilles de manioc ne se mangent jamais crues ni peu cuites : elles sont toxiques tant qu’elles n’ont pas bouilli longtemps. Respecte bien les temps de cuisson.",
+ credit:["LeahLhey","CC BY-SA 4.0","Ginataang talbos kamoteng kahoy.jpg"]},
+{id:'chips-fruit-a-pain-kiribati',iso:'KI',nom:'Chips de fruit à pain',min:40,niv:1,tags:['veg'],
+ txt:"À Kiribati, le fruit à pain (te mai) est la base des repas. Coupé en fines lamelles et frit, il donne des chips qu’on grignote partout. La photo montre les mêmes chips, mais prises en Tanzanie.",
+ ing:[[1,'','fruit à pain mûr mais ferme (environ 1 kg)'],[1,'c. à c.','sel'],[1,'','huile pour friture']],
+ eta:["Épluche le fruit à pain, coupe-le en quartiers et retire le cœur fibreux.","Coupe chaque quartier en lamelles très fines, à la mandoline si tu en as une.","Rince les lamelles et sèche-les bien dans un torchon.","Fais chauffer l’huile à 170 °C et fais frire par petites poignées, 3 à 4 minutes, jusqu’à ce qu’elles soient dorées.","Égoutte sur du papier absorbant et sale aussitôt."],
+ note:"Attention à l’huile chaude : ne remplis pas la casserole plus qu’à moitié et ne la laisse jamais sans surveillance.",
+ credit:["SajjadF","CC BY-SA 3.0","Fried Bread Fruit.jpg"]},
+{id:'poisson-coco-nauru',iso:'NR',nom:'Poisson au lait de coco',min:35,niv:1,tags:[],
+ txt:"Le poisson pêché autour de l’île, cuit doucement dans le lait de coco : c’est le plat de tous les jours à Nauru. La photo montre un poisson au lait de coco du Kerala, en Inde : la version de Nauru est plus simple et moins épicée.",
+ ing:[[800,'g','poisson blanc ferme (thon, carangue ou cabillaud)'],[40,'cl','lait de coco'],[1,'','oignon'],[2,'','gousses d’ail'],[20,'g','gingembre'],[1,'','citron vert'],[1,'c. à c.','sel'],[1,'c. à s.','huile']],
+ eta:["Coupe le poisson en gros morceaux, arrose-le de jus de citron vert et sale-le.","Fais revenir l’oignon émincé, l’ail et le gingembre râpé dans l’huile, 5 minutes.","Verse le lait de coco et porte à frémissement.","Ajoute le poisson et laisse cuire à feu doux 8 à 10 minutes, sans faire bouillir.","Sers avec du riz blanc."],
+ note:"Contient du poisson. Attention aux arêtes.",
+ credit:["Shobha Elizabeth John","CC BY-SA 4.0","Meen paalukary.JPG"]},
+{id:'riz-frit-nauru',iso:'NR',nom:'Riz frit de Nauru',min:25,niv:1,tags:[],
+ txt:"Les cuisiniers chinois installés à Nauru ont fait du riz frit le plat préféré de l’île : on le commande partout, souvent avec un œuf et du chou. La photo montre un riz frit pris on ne sait où.",
+ ing:[[600,'g','riz cuit de la veille'],[3,'','œufs'],[200,'g','chou vert'],[150,'g','jambon ou corned-beef'],[3,'','oignons verts'],[3,'c. à s.','sauce soja'],[2,'c. à s.','huile']],
+ eta:["Émince finement le chou, coupe le jambon en dés et les oignons verts en rondelles.","Fais chauffer l’huile dans un wok, verse les œufs battus et brouille-les rapidement, puis réserve.","Saute le chou et le jambon 3 minutes à feu vif.","Ajoute le riz froid en l’égrenant et fais-le sauter 5 minutes.","Remets les œufs, ajoute la sauce soja et les oignons verts, mélange et sers bien chaud."],
+ note:"Contient des œufs, du soja et du gluten.",
+ credit:["Archon6812","domaine public","Chinese fried rice.jpg"]}
 ];
 /* Complète pays, zone et position, puis range les plats d'un même pays ensemble */
 {const un={};for(const p of PLATS)if(p.pays)un[p.iso]??=p;for(const p of PLATS)if(!p.pays){const{pays,zone,ll}=un[p.iso];Object.assign(p,{pays,zone,ll})}
