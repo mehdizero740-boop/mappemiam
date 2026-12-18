@@ -115,7 +115,7 @@ footer{padding-block:24px 40px;font-size:14px;color:var(--mut)}
 <main id="vue-plat" hidden></main>
 
 <div id="toast" role="status" hidden></div>
-<script src="monde.js"></script><script src="recettes.js"></script>
+<script src="monde.js"></script><script src="recettes.js"></script><script src="ordre.js"></script>
 <script>{
 const $=i=>document.getElementById(i),NS='mappemiam-';
 const lire=k=>{try{return JSON.parse(localStorage.getItem(NS+k))||[]}catch{return[]}},garder=(k,v)=>{try{localStorage.setItem(NS+k,JSON.stringify(v))}catch{}},ecrire=(k,v)=>{garder(k,v);envoyer()};
@@ -176,7 +176,7 @@ $('apercu').addEventListener('click',e=>{const m=e.target.closest('[data-m]');if
 /* Liste */
 const F={rapide:['Moins de 45 min',p=>p.min<45],facile:['Facile',p=>p.niv===1],veg:['Végétarien',p=>p.tags.includes('veg')],sansporc:['Sans porc',p=>!p.tags.includes('porc')],favoris:['Mes favoris',p=>fav.includes(p.id)]};
 let reg='Toutes',vus=24;const PAS=24;
-const trouves=()=>{const q=plat($('q').value.trim());return PLATS.filter(p=>(q||reg==='Toutes'||p.zone===reg)&&[...filtres].every(f=>F[f][1](p))&&(!q||plat([p.nom,p.pays,p.zone,...p.ing.map(i=>i[2])].join(' ')).includes(q)))};
+const trouves=()=>{const q=plat($('q').value.trim());return PLATS.filter(p=>(q||reg==='Toutes'||p.zone===reg)&&[...filtres].every(f=>F[f][1](p))&&(!q||plat([p.nom,p.pays,p.zone,...p.ing.map(i=>i[2])].join(' ')).includes(q))).sort((a,b)=>(ORDRE[a.id]??1e4)-(ORDRE[b.id]??1e4))};
 const btnFav=p=>`<button class="fav" data-f="${p.id}" aria-pressed="${fav.includes(p.id)}" aria-label="${p.nom} en favori">${coeur}</button>`;
 const liste=(re)=>{if(re)vus=PAS;const l=trouves(),q=$('q').value.trim(),m=l.slice(0,vus),o=l.length-m.length;
  $('nb').textContent=l.length?l.length+(l.length>1?' plats':' plat')+' dans '+new Set(l.map(p=>p.iso)).size+' pays'+(q&&reg!=='Toutes'?', toutes régions':''):'Aucun plat ne correspond. Enlève un filtre ou essaie un autre mot.';
