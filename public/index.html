@@ -114,6 +114,28 @@ footer{padding-block:24px 40px;font-size:14px;color:var(--mut)}
 </style>
 <main id="vue-plat" hidden></main>
 
+<style>
+#cuisine{inset:0;width:100%;max-width:none;height:100%;max-height:none;margin:0;padding:0;border:0;background:var(--page);color:var(--ink)}
+#cuisine::backdrop{background:#0008}
+.cz{display:grid;grid-template-rows:auto auto 1fr auto;height:100%;padding:max(12px,env(safe-area-inset-top)) max(16px,4vw) max(16px,env(safe-area-inset-bottom));gap:14px;max-width:900px;margin:auto}
+.cz-h{display:flex;align-items:center;gap:12px}.cz-h h2{font-size:clamp(20px,4vw,28px);flex:1}.cz-h .x{width:44px;height:44px;border-radius:50%;background:var(--soft);font-size:22px;font-weight:700;flex:none}
+.cz-p{height:6px;border-radius:9px;background:var(--soft);overflow:hidden}.cz-p i{display:block;height:100%;background:var(--red);transition:width .25s}
+.cz-c{overflow-y:auto;display:grid;align-content:start;gap:18px;padding-block:6px}
+.cz-n{font:800 15px Gabarito,sans-serif;color:var(--red);letter-spacing:.04em;text-transform:uppercase}
+.cz-t{font-size:clamp(22px,5vw,34px);line-height:1.35;font-weight:600}
+.cz-m{display:flex;flex-wrap:wrap;gap:8px}.cz-m .b{background:var(--on);color:var(--bg)}
+.cz details{background:var(--soft);border-radius:18px;padding:10px 16px}.cz summary{font-weight:700;cursor:pointer;min-height:32px;display:flex;align-items:center}.cz details ul{margin:8px 0 4px;padding-left:20px;display:grid;gap:4px}
+.cz-f{display:grid;gap:10px}.cz-f .row{display:grid;grid-template-columns:1fr 1.6fr;gap:10px}.cz-f .b{min-height:56px;font-size:18px}
+#chrono{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--on);color:var(--bg);border-radius:18px;padding:10px 14px}#chrono b{font:800 28px Gabarito,sans-serif;font-variant-numeric:tabular-nums;flex:1}#chrono .b{background:var(--bg);color:var(--on);min-height:40px;padding:6px 14px}
+#chrono.fini{background:var(--red);color:var(--redink);animation:bip 1s infinite}@keyframes bip{50%{opacity:.6}}
+</style>
+<dialog id="cuisine" aria-labelledby="cz-titre"><div class="cz">
+<div class="cz-h"><h2 id="cz-titre"></h2><button class="x" id="cz-fermer" aria-label="Quitter le mode cuisine">✕</button></div>
+<div class="cz-p" aria-hidden="true"><i id="cz-barre"></i></div>
+<div class="cz-c"><div id="chrono" role="timer" aria-live="polite" hidden></div><p class="cz-n" id="cz-num"></p><p class="cz-t" id="cz-etape" tabindex="-1"></p><div class="cz-m" id="cz-min"></div>
+<details><summary>Ingrédients</summary><ul id="cz-ings"></ul></details></div>
+<div class="cz-f"><div class="row"><button class="b" id="cz-prec">Précédente</button><button class="b f" id="cz-suiv">Suivante</button></div><p class="info" id="cz-eveil" style="font-size:13px;color:var(--mut);text-align:center"></p></div>
+</div></dialog>
 <div id="toast" role="status" hidden></div>
 <script src="monde.js"></script><script src="recettes.js"></script><script src="ordre.js"></script>
 <script>{
@@ -253,7 +275,7 @@ const qte=([q,u,n])=>{if(!q)return n[0].toUpperCase()+n.slice(1);let v=q*port/4;
 const ings=p=>{const c=[...document.querySelectorAll('#ings input')].map(i=>i.checked);$('ings').innerHTML=p.ing.map((i,k)=>`<li><label><input type="checkbox" id="ing-${k}" ${c[k]?'checked':''}><span>${qte(i)}</span></label></li>`).join('');$('np').textContent=port+(port>1?' personnes':' personne')};
 const btnCuit=p=>cuits.includes(p.id)?'Tamponné, bravo':'Je l’ai cuisiné';
 const recette=p=>{port=4;$('vue-plat').innerHTML=img(p,'class="ph"')+`<div class="w"><div class="tete"><span class="pays">${p.pays}</span><h1>${p.nom}</h1><p class="info">${duree(p.min)} · ${NIV[p.niv]}${p.tags.includes('veg')?' · Végétarien':''}${p.tags.includes('porc')?' · Contient du porc':''}</p><p>${p.txt}</p>
-<div class="row"><button class="b f" id="cuit" aria-pressed="${cuits.includes(p.id)}">${btnCuit(p)}</button><a class="b" id="voirp" href="#passeport" ${cuits.includes(p.id)?'':'hidden'}>Voir mon passeport</a><button class="b" id="favp" aria-pressed="${fav.includes(p.id)}">${fav.includes(p.id)?'En favori':'Ajouter aux favoris'}</button><a class="b" href="#plats">Retour aux plats</a></div></div>
+<div class="row"><button class="b f" id="cuit" aria-pressed="${cuits.includes(p.id)}">${btnCuit(p)}</button><a class="b" id="voirp" href="#passeport" ${cuits.includes(p.id)?'':'hidden'}>Voir mon passeport</a><button class="b" id="favp" aria-pressed="${fav.includes(p.id)}">${fav.includes(p.id)?'En favori':'Ajouter aux favoris'}</button><button class="b" id="cuire">Mode cuisine</button><button class="b" id="partager">Partager</button><a class="b" href="#plats">Retour aux plats</a></div></div>
 ${p.note?`<p class="note"><b>À savoir.</b> ${p.note}</p>`:''}
 <div class="deux"><section><h2>Ingrédients</h2><div class="port"><button id="moins" aria-label="Une personne de moins">−</button><output id="np"></output><button id="plus" aria-label="Une personne de plus">+</button></div><ul class="ing" id="ings"></ul></section>
 <section><h2>Préparation</h2><ol class="eta">${p.eta.map(e=>`<li><span>${e}</span></li>`).join('')}</ol></section></div>
@@ -261,7 +283,37 @@ ${autres(p).length>1?`<section><h2>${p.pays} : à goûter aussi</h2>${mini(p)}</
 <p class="cr">Photo : ${p.credit[0]}, ${p.credit[1]}, recadrée. ${p.credit[2].startsWith('http')?`<a href="${p.credit[2]}" target="_blank" rel="noopener">Voir l’original sur Flickr</a>`:`<a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(p.credit[2])}" target="_blank" rel="noopener">Voir l’original sur Wikimedia Commons</a>`}</p></div>`;ings(p);
  $('moins').onclick=()=>{if(port>1){port--;ings(p)}};$('plus').onclick=()=>{if(port<20){port++;ings(p)}};
  $('cuit').onclick=()=>{const av=gagnes();cuits=bascule(cuits,p.id);const nv=BADGES.filter(b=>gagnes().includes(b[0])&&!av.includes(b[0]));if(nv.length)toast(`<span>Badge gagné : <b>${nv.map(b=>b[1]).join(', ')}</b></span><a href="#passeport">Voir</a>`);ecrire('cuisines',cuits);$('cuit').textContent=btnCuit(p);$('cuit').setAttribute('aria-pressed',cuits.includes(p.id));$('voirp').hidden=!cuits.includes(p.id);neuf=cuits.includes(p.id)?p.iso:''};
+ $('cuire').onclick=()=>cuisiner(p);$('partager').onclick=()=>partager(p);
  $('favp').onclick=()=>{fav=bascule(fav,p.id);ecrire('favoris',fav);const f=fav.includes(p.id);$('favp').textContent=f?'En favori':'Ajouter aux favoris';$('favp').setAttribute('aria-pressed',f)}};
+
+/* Mode cuisine */
+let cz=null,eveil=null,chr=null;
+const garderEveil=async()=>{try{eveil=await navigator.wakeLock.request('screen');$('cz-eveil').textContent='L’écran reste allumé pendant que tu cuisines.'}catch{$('cz-eveil').textContent=''}};
+document.addEventListener('visibilitychange',()=>{if(cz&&document.visibilityState==='visible')garderEveil()});
+const durees=t=>[...t.matchAll(/(\d+)(?:\s*(?:à|ou|-)\s*\d+)?\s*(minutes?|min\b|heures?|h\b)/g)].map(m=>({n:+m[1],s:+m[1]*(/^h/.test(m[2])?3600:60),l:m[1]+(/^h/.test(m[2])?' h':' min')})).filter(d=>d.s>0&&d.s<=12*3600).slice(0,3);
+const hms=x=>{const h=Math.floor(x/3600),m=Math.floor(x%3600/60),s=x%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s).padStart(2,'0')};
+const sonner=()=>{try{const a=new AudioContext();[0,.35,.7].forEach(t=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=880;g.gain.setValueAtTime(.25,a.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t+.3);o.connect(g).connect(a.destination);o.start(a.currentTime+t);o.stop(a.currentTime+t+.3)})}catch{}navigator.vibrate?.([300,150,300,150,300])};
+const montrerChrono=()=>{const c=$('chrono');if(!chr){c.hidden=true;return}c.hidden=false;const r=Math.max(0,Math.round((chr.fin-(chr.pause||Date.now()))/1000));
+ c.className=r?'':'fini';c.innerHTML=r?`<b>${hms(r)}</b><button class="b" data-c="p">${chr.pause?'Reprendre':'Pause'}</button><button class="b" data-c="x">Arrêter</button>`:`<b>C’est l’heure !</b><button class="b" data-c="x">OK</button>`;
+ if(!r&&!chr.sonne){chr.sonne=1;sonner()}};
+setInterval(()=>{if(chr&&!chr.pause)montrerChrono()},1000);
+$('chrono').addEventListener('click',e=>{const a=e.target.dataset.c;if(!a)return;if(a==='x')chr=null;else if(chr.pause){chr.fin+=Date.now()-chr.pause;chr.pause=0}else chr.pause=Date.now();montrerChrono()});
+const etape=k=>{const p=cz.p,n=p.eta.length;cz.k=k=Math.max(0,Math.min(n-1,k));
+ $('cz-num').textContent=`Étape ${k+1} sur ${n}`;$('cz-etape').textContent=p.eta[k];$('cz-barre').style.width=(k+1)/n*100+'%';
+ $('cz-min').innerHTML=durees(p.eta[k]).map(d=>`<button class="b" data-s="${d.s}">Minuteur ${d.l}</button>`).join('');
+ $('cz-prec').disabled=!k;$('cz-prec').style.visibility=k?'':'hidden';$('cz-suiv').textContent=k===n-1?'J’ai fini':'Suivante'};
+$('cz-min').addEventListener('click',e=>{const s=+e.target.dataset.s;if(!s)return;chr={fin:Date.now()+s*1000};montrerChrono()});
+const cuisiner=p=>{cz={p,k:0};$('cz-titre').textContent=p.nom;$('cz-ings').innerHTML=p.ing.map(i=>`<li>${qte(i)}</li>`).join('');etape(0);montrerChrono();$('cuisine').showModal();$('cz-etape').focus();garderEveil()};
+const fermerCuisine=()=>{$('cuisine').close()};
+$('cuisine').addEventListener('close',()=>{cz=null;eveil?.release().catch(()=>{});eveil=null});
+$('cz-fermer').onclick=fermerCuisine;$('cz-prec').onclick=()=>{etape(cz.k-1);$('cz-etape').focus()};
+$('cz-suiv').onclick=()=>{if(cz.k===cz.p.eta.length-1){const p=cz.p;fermerCuisine();if(!cuits.includes(p.id))toast(`<span>Bon appétit ! Tu peux tamponner ton passeport.</span>`);return}etape(cz.k+1);$('cz-etape').focus()};
+$('cuisine').addEventListener('keydown',e=>{if(e.key==='ArrowRight')$('cz-suiv').click();if(e.key==='ArrowLeft'&&cz.k)$('cz-prec').click()});
+
+/* Partager */
+const partager=async p=>{const url=`${location.origin}/p/${p.id}/`,t=`${p.nom} (${p.pays}) : la recette sur Mappemiam`;
+ if(navigator.share){try{await navigator.share({title:p.nom,text:t,url})}catch{}return}
+ try{await navigator.clipboard.writeText(url);toast('<span>Lien copié. Colle-le dans un message.</span>')}catch{toast(`<span>Copie ce lien : <b>${url}</b></span>`)}};
 
 const route=()=>{$('toast').hidden=true;const h=location.hash.slice(1),p=PLATS.find(p=>p.id===h),pp=h==='passeport';$('vue-accueil').hidden=!!p||pp;$('vue-passeport').hidden=!pp;$('vue-plat').hidden=!p;$('pied').hidden=!!p;
  const n=document.querySelector('header [href="#passeport"]');pp?n.setAttribute('aria-current','page'):n.removeAttribute('aria-current');
