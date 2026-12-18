@@ -2,7 +2,7 @@
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mappemiam : 606 recettes du monde, pays par pays</title>
 <meta name="claude:search" content="Application de recettes du monde en français. On touche un pays sur une carte du monde, on découvre son plat en photo, puis la recette complète avec portions réglables. Recherche, filtres, favoris et passeport à tamponner. Couleurs safran et aubergine.">
-<meta name="description" content="Touche un pays sur la carte, découvre ses plats traditionnels et cuisine-les : 606 recettes de 202 pays, en français, avec photos, ingrédients et étapes."><link rel="canonical" href="https://mappemiam.mehdizero740.workers.dev/">
+<meta name="description" content="Touche un pays sur la carte, découvre ses plats traditionnels et cuisine-les : 606 recettes de 202 pays, en français, avec photos, ingrédients et étapes."><link rel="canonical" href="https://mappemiam.mehdizero740.workers.dev/"><link rel="alternate" hreflang="fr" href="https://mappemiam.mehdizero740.workers.dev/?lang=fr"><link rel="alternate" hreflang="en" href="https://mappemiam.mehdizero740.workers.dev/?lang=en">
 <meta name="theme-color" content="#f6bd1b">
 <!--PWA--><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icone-180.png"><link rel="icon" href="icone-192.png"><!--/PWA-->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Gabarito:wght@600;800&display=swap">
@@ -148,7 +148,7 @@ if(EN_){for(const p of PLATS){const x=EN_.plats[p.id];p.pays=EN_.pays[p.iso]||p.
  document.title='Mappemiam: 606 recipes from around the world, country by country';
  for(const[q,a,v]of[['header nav a[href="#plats"]','textContent','Dishes'],['header nav a[href="#passeport"]','textContent','Passport'],['#langue','textContent','FR'],['#langue','ariaLabel','Passer en français'],['.hero h1','textContent','Tap a country, taste its dish'],['#carte','ariaLabel','World map of dishes. Use the Previous and Next buttons to browse the countries.'],['#zplus','ariaLabel','Zoom in'],['#zmoins','ariaLabel','Zoom out'],['#zones','ariaLabel','Go to a region'],['#plats h2','textContent','All dishes'],['#hasard','textContent','A random dish'],['#q','placeholder','Country, dish or ingredient'],['#q','ariaLabel','Search for a country, a dish or an ingredient'],['#regs','ariaLabel','Region'],['#pmap','ariaLabel','Map of the countries already cooked'],['#regions','ariaLabel','Choose a region'],['#cz-fermer','ariaLabel','Leave cooking mode'],['#cuisine summary','textContent','Ingredients'],['#cz-prec','textContent','Previous'],['#cz-suiv','textContent','Next']]){const el=document.querySelector(q);if(el)a==='ariaLabel'?el.setAttribute('aria-label',v):el[a]=v}
  document.querySelector('#regions').previousElementSibling.textContent='Still to taste';
- $('pied').innerHTML='<a href="p/">All dishes (in French)</a> · <a href="credits.html">Photo credits</a>. Map: jsVectorMap (MIT). Favourites and stamps stay on this device, unless you create a backup code: then they are also saved online, with no name or email.'}
+ $('pied').innerHTML='<a href="en/p/">All dishes</a> · <a href="credits.html">Photo credits</a>. Map: jsVectorMap (MIT). Favourites and stamps stay on this device, unless you create a backup code: then they are also saved online, with no name or email.'}
 $('langue').onclick=()=>{try{localStorage.setItem(NS+'lang',JSON.stringify(EN_?'fr':'en'))}catch{}location.href=location.pathname+location.hash};
 const lire=k=>{try{return JSON.parse(localStorage.getItem(NS+k))||[]}catch{return[]}},garder=(k,v)=>{try{localStorage.setItem(NS+k,JSON.stringify(v))}catch{}},ecrire=(k,v)=>{garder(k,v);envoyer()};
 let fav=lire('favoris'),cuits=lire('cuisines'),sel=null,zone='Monde',filtres=new Set(),port=4;
@@ -327,7 +327,7 @@ $('cz-suiv').onclick=()=>{if(cz.k===cz.p.eta.length-1){const p=cz.p;fermerCuisin
 $('cuisine').addEventListener('keydown',e=>{if(e.key==='ArrowRight')$('cz-suiv').click();if(e.key==='ArrowLeft'&&cz.k)$('cz-prec').click()});
 
 /* Partager */
-const partager=async p=>{const url=`${location.origin}/p/${p.id}/`,t=L(`${p.nom} (${p.pays}) : la recette sur Mappemiam`,`${p.nom} (${p.pays}): the recipe on Mappemiam`);
+const partager=async p=>{const url=`${location.origin}${EN_?'/en':''}/p/${p.id}/`,t=L(`${p.nom} (${p.pays}) : la recette sur Mappemiam`,`${p.nom} (${p.pays}): the recipe on Mappemiam`);
  if(navigator.share){try{await navigator.share({title:p.nom,text:t,url})}catch{}return}
  try{await navigator.clipboard.writeText(url);toast(`<span>${L('Lien copié. Colle-le dans un message.','Link copied. Paste it into a message.')}</span>`)}catch{toast(`<span>${L('Copie ce lien : ','Copy this link: ')}<b>${url}</b></span>`)}};
 
