@@ -23,9 +23,9 @@ p{margin:0}button,input{font:inherit;color:inherit}button{cursor:pointer;border:
 </style></head><body>
 <style>
 header{background:var(--bg);position:sticky;top:0;z-index:5}header .w{display:flex;align-items:center;justify-content:space-between;min-height:60px}
-header a{font:800 22px Gabarito,sans-serif;text-decoration:none}header nav{display:flex;gap:4px}header nav a{font:600 15px Figtree,sans-serif;padding:11px 8px}
+header a{font:800 22px Gabarito,sans-serif;text-decoration:none}header nav{display:flex;gap:4px}header nav a,#langue{font:600 15px Figtree,sans-serif;padding:11px 8px}#langue{min-width:44px;min-height:44px;text-decoration:underline;text-underline-offset:4px}
 </style>
-<header><div class="w"><a href="#accueil">Mappemiam</a><nav><a href="#plats">Plats</a><a href="#passeport">Passeport</a></nav></div></header>
+<header><div class="w"><a href="#accueil">Mappemiam</a><nav><a href="#plats">Plats</a><a href="#passeport">Passeport</a><button id="langue" aria-label="Switch to English">EN</button></nav></div></header>
 
 <main id="vue-accueil">
 <style>
@@ -137,15 +137,25 @@ footer{padding-block:24px 40px;font-size:14px;color:var(--mut)}
 <div class="cz-f"><div class="row"><button class="b" id="cz-prec">Précédente</button><button class="b f" id="cz-suiv">Suivante</button></div><p class="info" id="cz-eveil" style="font-size:13px;color:var(--mut);text-align:center"></p></div>
 </div></dialog>
 <div id="toast" role="status" hidden></div>
+<script>var LANG=(function(){try{var q=new URLSearchParams(location.search).get('lang');if(q==='en'||q==='fr'){localStorage.setItem('mappemiam-lang',JSON.stringify(q));return q}var s=JSON.parse(localStorage.getItem('mappemiam-lang'));if(s==='en'||s==='fr')return s}catch(e){}return /^fr/i.test(navigator.language||'fr')?'fr':'en'})();if(LANG==='en'){document.documentElement.lang='en';document.write('<script src="en.js"><\/script>')}</script>
 <script src="monde.js"></script><script src="recettes.js"></script><script src="ordre.js"></script>
 <script>{
 const $=i=>document.getElementById(i),NS='mappemiam-';
+/* Langue : français par défaut, anglais si en.js est chargé */
+const EN_=window.LANG==='en'&&typeof EN!=='undefined'?EN:null,L=(f,e)=>EN_?e:f;
+const ZN=z=>EN_?{Monde:'World',Toutes:'All',Europe:'Europe',Afrique:'Africa','Moyen-Orient':'Middle East',Asie:'Asia','Amériques':'Americas','Océanie':'Oceania'}[z]||z:z;
+if(EN_){for(const p of PLATS){const x=EN_.plats[p.id];p.pays=EN_.pays[p.iso]||p.pays;p.ing=p.ing.map(([q,u,n])=>[q,u,EN_.ing[n]||n]);if(x){p.nom=x.n;p.txt=x.t;p.eta=x.e;p.note=x.o}}
+ document.title='Mappemiam: 606 recipes from around the world, country by country';
+ for(const[q,a,v]of[['header nav a[href="#plats"]','textContent','Dishes'],['header nav a[href="#passeport"]','textContent','Passport'],['#langue','textContent','FR'],['#langue','ariaLabel','Passer en français'],['.hero h1','textContent','Tap a country, taste its dish'],['#carte','ariaLabel','World map of dishes. Use the Previous and Next buttons to browse the countries.'],['#zplus','ariaLabel','Zoom in'],['#zmoins','ariaLabel','Zoom out'],['#zones','ariaLabel','Go to a region'],['#plats h2','textContent','All dishes'],['#hasard','textContent','A random dish'],['#q','placeholder','Country, dish or ingredient'],['#q','ariaLabel','Search for a country, a dish or an ingredient'],['#regs','ariaLabel','Region'],['#pmap','ariaLabel','Map of the countries already cooked'],['#regions','ariaLabel','Choose a region'],['#cz-fermer','ariaLabel','Leave cooking mode'],['#cuisine summary','textContent','Ingredients'],['#cz-prec','textContent','Previous'],['#cz-suiv','textContent','Next']]){const el=document.querySelector(q);if(el)a==='ariaLabel'?el.setAttribute('aria-label',v):el[a]=v}
+ document.querySelector('#regions').previousElementSibling.textContent='Still to taste';
+ $('pied').innerHTML='<a href="p/">All dishes (in French)</a> · <a href="credits.html">Photo credits</a>. Map: jsVectorMap (MIT). Favourites and stamps stay on this device, unless you create a backup code: then they are also saved online, with no name or email.'}
+$('langue').onclick=()=>{try{localStorage.setItem(NS+'lang',JSON.stringify(EN_?'fr':'en'))}catch{}location.href=location.pathname+location.hash};
 const lire=k=>{try{return JSON.parse(localStorage.getItem(NS+k))||[]}catch{return[]}},garder=(k,v)=>{try{localStorage.setItem(NS+k,JSON.stringify(v))}catch{}},ecrire=(k,v)=>{garder(k,v);envoyer()};
 let fav=lire('favoris'),cuits=lire('cuisines'),sel=null,zone='Monde',filtres=new Set(),port=4;
 const PAYS=[...new Map(PLATS.map(p=>[p.iso,p])).keys()].map(i=>PLATS.filter(p=>p.iso===i)),autres=p=>PAYS.find(l=>l[0].iso===p.iso),bascule=(l,id)=>l.includes(id)?l.filter(x=>x!==id):[...l,id];
 const JOUR=(()=>{const n=new Date(),d=Math.floor(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())/864e5);return PLATS[(d*367+13)%PLATS.length]})();sel=JOUR;
 const duree=m=>m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+String(m%60).padStart(2,'0'):'');
-const NIV=['','Facile','Moyen','Pour un jour de repos'];
+const NIV=L(['','Facile','Moyen','Pour un jour de repos'],['','Easy','Medium','For a day off']);
 const plat=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/g,'oe').replace(/ı/g,'i').toLowerCase();
 const img=(p,x='')=>`<img src="photos/${p.id}.jpg" alt="${p.nom}" ${x}>`;
 const coeur='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 4 12.6a5 5 0 0 1 7.1-7l.9.9.9-.9a5 5 0 0 1 7.1 7z"/></svg>';
@@ -170,7 +180,7 @@ const zoomer=(k,x=vue.x,y=vue.y)=>{const f=fond(),e=Math.min(f,Math.max(f/ZMAX,v
 const versZone=()=>{const b=boite(zone);vers(b[0]+b[2]/2,b[1]+b[3]/2,Math.max(b[2]/carte.clientWidth,b[3]/carte.clientHeight))};
 const dessiner=()=>{cadrer();
  for(const q of carte.querySelectorAll('path')){const p=PLATS.find(p=>p.iso===q.dataset.i);q.setAttribute('class',p?(p.iso===sel.iso?'s':'o'):'')}
- $('zones').innerHTML=Object.keys(ZONES).map(z=>`<button class="b" data-z="${z}" aria-pressed="${z===zone}">${z}</button>`).join('')};
+ $('zones').innerHTML=Object.keys(ZONES).map(z=>`<button class="b" data-z="${z}" aria-pressed="${z===zone}">${ZN(z)}</button>`).join('')};
 $('zplus').onclick=()=>fond()/vue.e>1.02?zoomer(2):vers(...XY(sel.ll),vue.e/2.5);$('zmoins').onclick=()=>zoomer(.5);
 /* Doigts : un pour déplacer, deux pour zoomer */
 const doigts=new Map();let bouge=false,depart,tape=0;
@@ -191,21 +201,21 @@ carte.addEventListener('click',e=>{if(bouge)return;const[x,y]=enCarte(e.clientX,
 $('zones').addEventListener('click',e=>{const z=e.target.dataset.z;if(!z)return;zone=z;const g=$('zones').scrollLeft;if(z!=='Monde'&&sel.zone!==z)sel=PLATS.find(p=>p.zone===z);apercu();dessiner();versZone();$('zones').scrollLeft=g});
 const choisir=p=>{sel=p;if(zone!=='Monde'&&p.zone!==zone)zone='Monde';const g=$('zones').scrollLeft;apercu();dessiner();$('zones').scrollLeft=g};
 const mini=(p,b)=>{const l=autres(p);return l.length<2?'':`<div class="mini">${l.filter(x=>b||x!==p).map(x=>b?`<button data-m="${x.id}" aria-pressed="${x===p}">${img(x)}<span>${x.nom}</span></button>`:`<a href="#${x.id}">${img(x)}<span>${x.nom}</span></a>`).join('')}</div>`};
-$('pdj').innerHTML=`Plat du jour : <b>${JOUR.nom}</b>, ${JOUR.pays}`;$('pdj').onclick=()=>{if(zone!=='Monde'&&JOUR.zone!==zone)zone='Monde';choisir(JOUR);vers(...XY(JOUR.ll),Math.min(vue.e,fond()/2.5));$('apercu').scrollIntoView({block:'nearest',behavior:'smooth'})};
-const apercu=()=>{$('apercu').innerHTML=img(sel)+`<div>${sel===JOUR?'<span class="jour">Plat du jour</span>':''}<span class="pays">${sel.pays}</span><h2>${sel.nom}</h2><p>${sel.txt}</p>${mini(sel,1)}<div class="row"><a class="b f" href="#${sel.id}">Voir la recette</a><button class="b" data-d="-1" aria-label="Pays précédent">Précédent</button><button class="b" data-d="1" aria-label="Pays suivant">Suivant</button></div></div>`};
+$('pdj').innerHTML=L('Plat du jour : ','Dish of the day: ')+`<b>${JOUR.nom}</b>, ${JOUR.pays}`;$('pdj').onclick=()=>{if(zone!=='Monde'&&JOUR.zone!==zone)zone='Monde';choisir(JOUR);vers(...XY(JOUR.ll),Math.min(vue.e,fond()/2.5));$('apercu').scrollIntoView({block:'nearest',behavior:'smooth'})};
+const apercu=()=>{$('apercu').innerHTML=img(sel)+`<div>${sel===JOUR?`<span class="jour">${L('Plat du jour','Dish of the day')}</span>`:''}<span class="pays">${sel.pays}</span><h2>${sel.nom}</h2><p>${sel.txt}</p>${mini(sel,1)}<div class="row"><a class="b f" href="#${sel.id}">${L('Voir la recette','See the recipe')}</a><button class="b" data-d="-1" aria-label="${L('Pays précédent','Previous country')}">${L('Précédent','Previous')}</button><button class="b" data-d="1" aria-label="${L('Pays suivant','Next country')}">${L('Suivant','Next')}</button></div></div>`};
 $('apercu').addEventListener('click',e=>{const m=e.target.closest('[data-m]');if(m){choisir(PLATS.find(p=>p.id===m.dataset.m));$('apercu').querySelector(`[data-m="${sel.id}"]`).focus({preventScroll:true});return}const d=+e.target.dataset.d;if(!d)return;const l=PAYS.filter(([p])=>zone==='Monde'||p.zone===zone);choisir(l[(l.indexOf(autres(sel))+d+l.length)%l.length][0]);if(fond()/vue.e>1.02)vers(...XY(sel.ll),vue.e);$('apercu').querySelector(`[data-d="${d}"]`).focus({preventScroll:true})});
 
 /* Liste */
-const F={rapide:['Moins de 45 min',p=>p.min<45],facile:['Facile',p=>p.niv===1],veg:['Végétarien',p=>p.tags.includes('veg')],sansporc:['Sans porc',p=>!p.tags.includes('porc')],favoris:['Mes favoris',p=>fav.includes(p.id)]};
+const F={rapide:[L('Moins de 45 min','Under 45 min'),p=>p.min<45],facile:[L('Facile','Easy'),p=>p.niv===1],veg:[L('Végétarien','Vegetarian'),p=>p.tags.includes('veg')],sansporc:[L('Sans porc','Pork-free'),p=>!p.tags.includes('porc')],favoris:[L('Mes favoris','My favourites'),p=>fav.includes(p.id)]};
 let reg='Toutes',vus=24;const PAS=24;
 const trouves=()=>{const q=plat($('q').value.trim());return PLATS.filter(p=>(q||reg==='Toutes'||p.zone===reg)&&[...filtres].every(f=>F[f][1](p))&&(!q||plat([p.nom,p.pays,p.zone,...p.ing.map(i=>i[2])].join(' ')).includes(q))).sort((a,b)=>(ORDRE[a.id]??1e4)-(ORDRE[b.id]??1e4))};
-const btnFav=p=>`<button class="fav" data-f="${p.id}" aria-pressed="${fav.includes(p.id)}" aria-label="${p.nom} en favori">${coeur}</button>`;
+const btnFav=p=>`<button class="fav" data-f="${p.id}" aria-pressed="${fav.includes(p.id)}" aria-label="${L(p.nom+' en favori','Favourite: '+p.nom)}">${coeur}</button>`;
 const liste=(re)=>{if(re)vus=PAS;const l=trouves(),q=$('q').value.trim(),m=l.slice(0,vus),o=l.length-m.length;
- $('nb').textContent=l.length?l.length+(l.length>1?' plats':' plat')+' dans '+new Set(l.map(p=>p.iso)).size+' pays'+(q&&reg!=='Toutes'?', toutes régions':''):'Aucun plat ne correspond. Enlève un filtre ou essaie un autre mot.';
+ {const n=l.length,c=new Set(l.map(p=>p.iso)).size;$('nb').textContent=n?L(n+(n>1?' plats':' plat')+' dans '+c+' pays'+(q&&reg!=='Toutes'?', toutes régions':''),n+(n>1?' dishes':' dish')+' from '+c+(c>1?' countries':' country')+(q&&reg!=='Toutes'?', all regions':'')):L('Aucun plat ne correspond. Enlève un filtre ou essaie un autre mot.','No dish matches. Remove a filter or try another word.')}
  const g=$('grille'),deja=re?0:g.children.length;
  if(deja&&deja<=m.length&&[...g.children].every((c,i)=>c.dataset.id===m[i].id))g.insertAdjacentHTML('beforeend',m.slice(deja).map(carte_).join(''));else g.innerHTML=m.map(carte_).join('');
- $('plusp').hidden=!o;$('plusp').textContent=`Voir plus (${o} plat${o>1?'s':''})`;
- $('regs').innerHTML=['Toutes',...Object.keys(ZONES).slice(1)].map(z=>`<button class="b" data-g="${z}" aria-pressed="${z===reg}">${z}</button>`).join('')};
+ $('plusp').hidden=!o;$('plusp').textContent=L(`Voir plus (${o} plat${o>1?'s':''})`,`See more (${o} dish${o>1?'es':''})`);
+ $('regs').innerHTML=['Toutes',...Object.keys(ZONES).slice(1)].map(z=>`<button class="b" data-g="${z}" aria-pressed="${z===reg}">${ZN(z)}</button>`).join('')};
 const carte_=p=>`<article class="c" data-id="${p.id}"><a href="#${p.id}">${img(p,'loading="lazy"')}<h3>${p.nom}</h3><p>${p.pays} · ${duree(p.min)}</p></a>${btnFav(p)}</article>`;
 $('plusp').onclick=()=>{const n=$('grille').children.length;vus+=PAS;liste();$('grille').children[n]?.querySelector('a').focus({preventScroll:true})};
 $('regs').addEventListener('click',e=>{const z=e.target.closest('[data-g]')?.dataset.g;if(!z)return;const sl=$('regs').scrollLeft;reg=z;liste(1);$('regs').scrollLeft=sl});
@@ -225,26 +235,30 @@ const forme=iso=>{const m=(MONDE[iso]||'').match(/M[^Z]*Z/g);if(!m)return ILE;
  if(l[0].n<7)return ILE;const g=l[0].b,w=g[2]-g[0],h=g[3]-g[1],k=Math.max(w,h)*.3,pr=l.filter(({b})=>b[0]>g[0]-k&&b[1]>g[1]-k&&b[2]<g[2]+k&&b[3]<g[3]+k),e=pr.reduce((a,{b})=>[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[2],b[2]),Math.max(a[3],b[3])],g);
  return`<svg viewBox="${e[0]} ${e[1]} ${e[2]-e[0]} ${e[3]-e[1]}" aria-hidden="true"><path d="${pr.map(p=>p.d).join('')}"/></svg>`};
 const tampon=l=>{const p=l[0],f=faits(l),n=[...p.iso].reduce((a,c)=>a*31+c.charCodeAt(0),7),long=p.pays.length>11,va=l.find(x=>!cuits.includes(x.id))||p;
- return`<a href="#${va.id}" class="tp f${long?1:n%3} c${(n>>2)%3}${f===l.length?' ok':''}${neuf===p.iso?' neuf':''}" style="--a:${n%13-6}deg" aria-label="${p.pays}, ${f} plat${f>1?'s':''} sur ${l.length}">${forme(p.iso)}<b class="${long?'l':''}">${p.pays}</b><i>${l.map((_,k)=>`<span class="${k<f?'x':''}"></span>`).join('')}</i></a>`};
+ return`<a href="#${va.id}" class="tp f${long?1:n%3} c${(n>>2)%3}${f===l.length?' ok':''}${neuf===p.iso?' neuf':''}" style="--a:${n%13-6}deg" aria-label="${p.pays}, ${L(`${f} plat${f>1?'s':''} sur ${l.length}`,`${f} of ${l.length} dishes`)}">${forme(p.iso)}<b class="${long?'l':''}">${p.pays}</b><i>${l.map((_,k)=>`<span class="${k<f?'x':''}"></span>`).join('')}</i></a>`};
 const passeport=()=>{const ok=PAYS.filter(faits).map(l=>[Math.max(...l.map(p=>cuits.indexOf(p.id))),l]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]),n=ok.length,np=PLATS.filter(p=>cuits.includes(p.id)).length,nc=ok.filter(l=>faits(l)===l.length).length;
- $('pt').textContent=n?`${n} pays cuisiné${n>1?'s':''} sur ${PAYS.length}`:'Ton passeport est vierge';
- $('ps').textContent=n?`${np} plat${np>1?'s':''} au total${nc?`, ${nc} pays complet${nc>1?'s':''}`:''}.`:`${PAYS.length} pays à goûter. Chaque pays cuisiné s’allume sur la carte.`;
+ $('pt').textContent=n?L(`${n} pays cuisiné${n>1?'s':''} sur ${PAYS.length}`,`${n} of ${PAYS.length} countries cooked`):L('Ton passeport est vierge','Your passport is empty');
+ $('ps').textContent=n?L(`${np} plat${np>1?'s':''} au total${nc?`, ${nc} pays complet${nc>1?'s':''}`:''}.`,`${np} dish${np>1?'es':''} in total${nc?`, ${nc} complete ${nc>1?'countries':'country'}`:''}.`):L(`${PAYS.length} pays à goûter. Chaque pays cuisiné s’allume sur la carte.`,`${PAYS.length} countries to taste. Every country you cook lights up on the map.`);
  const s=new Set(ok.map(l=>l[0].iso));$('pmap').innerHTML=Object.entries(MONDE).map(([k,d])=>`<path d="${d}"${s.has(k)?' class="o"':''}/>`).join('')+PETITS.filter(p=>s.has(p.iso)).map(p=>{const[x,y]=XY(p.ll);return`<path class="o" d="M${x-3},${y}a3,3 0 1 0 6,0a3,3 0 1 0 -6,0Z"/>`}).join('');
- $('tampons').className=n?'':'debut';$('tampons').innerHTML=n?ok.map(tampon).join(''):`<div class="tp vide" style="--a:-6deg;flex:none"><b>Ton premier tampon</b></div><div><p>Cuisine un plat, puis touche « Je l’ai cuisiné » sur sa recette. Le tampon du pays arrive ici.</p><button class="b f" id="premier">Un plat au hasard</button></div>`;
+ $('tampons').className=n?'':'debut';$('tampons').innerHTML=n?ok.map(tampon).join(''):`<div class="tp vide" style="--a:-6deg;flex:none"><b>${L('Ton premier tampon','Your first stamp')}</b></div><div><p>${L('Cuisine un plat, puis touche « Je l’ai cuisiné » sur sa recette. Le tampon du pays arrive ici.','Cook a dish, then tap “I cooked it” on its recipe. The country’s stamp will land here.')}</p><button class="b f" id="premier">${L('Un plat au hasard','A random dish')}</button></div>`;
  if(!n)$('premier').onclick=()=>$('hasard').click();neuf='';badges();regions()};
 const IC={leaf:'<path d="M5 19C5 10 11 5 20 4c0 9-5 15-14 15M5 19l8-8"/>',clock:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',sab:'<path d="M6 3h12M6 21h12M7 3c0 6 10 6 10 9s-10 3-10 9M17 3c0 6-10 6-10 9s10 3 10 9"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>'};
-const BADGES=(()=>{const P=()=>PAYS.filter(faits),C=f=>PLATS.filter(p=>cuits.includes(p.id)&&f(p)).length,R={Europe:'EU',Afrique:'AF','Moyen-Orient':'MO',Asie:'AS','Amériques':'AM','Océanie':'OC'},de={Europe:'d’Europe',Afrique:'d’Afrique','Moyen-Orient':'du Moyen-Orient',Asie:'d’Asie','Amériques':'des Amériques','Océanie':'d’Océanie'};
+const BADGES=EN_?(()=>{const P=()=>PAYS.filter(faits),C=f=>PLATS.filter(p=>cuits.includes(p.id)&&f(p)).length,R={Europe:'EU',Afrique:'AF','Moyen-Orient':'MO',Asie:'AS','Amériques':'AM','Océanie':'OC'};
+ return[['premier','First stamp','Cook a first country','1',()=>P().length,1],['valise','Bags packed','10 countries cooked','10',()=>P().length,10],['g25','Great traveller','25 countries cooked','25',()=>P().length,25],['g50','Globetrotter','50 countries cooked','50',()=>P().length,50],['g100','Citizen of the world','100 countries cooked','100',()=>P().length,100],['g200','Around the world','All 200 countries','globe',()=>P().length,PAYS.length],
+ ['six','Six regions','One country in every region','6',()=>new Set(P().map(l=>l[0].zone)).size,6],['trio','Winning trio','All 3 dishes from one country','3',()=>Math.max(0,...PAYS.filter(l=>l.length>=3).map(faits)),3],
+ ['veg','Green thumb','10 vegetarian dishes','leaf',()=>C(p=>p.tags.includes('veg')),10],['express','Express','10 dishes under 45 min','clock',()=>C(p=>p.min<45),10],['patience','Golden patience','5 dishes “for a day off”','sab',()=>C(p=>p.niv===3),5],
+ ...Object.keys(R).map(z=>['r'+R[z],ZN(z)+' tour','10 countries in '+(z==='Moyen-Orient'?'the Middle East':z==='Amériques'?'the Americas':ZN(z)),R[z],()=>P().filter(l=>l[0].zone===z).length,10])]})():(()=>{const P=()=>PAYS.filter(faits),C=f=>PLATS.filter(p=>cuits.includes(p.id)&&f(p)).length,R={Europe:'EU',Afrique:'AF','Moyen-Orient':'MO',Asie:'AS','Amériques':'AM','Océanie':'OC'},de={Europe:'d’Europe',Afrique:'d’Afrique','Moyen-Orient':'du Moyen-Orient',Asie:'d’Asie','Amériques':'des Amériques','Océanie':'d’Océanie'};
  return[['premier','Premier tampon','Cuisiner un premier pays','1',()=>P().length,1],['valise','Valise prête','10 pays cuisinés','10',()=>P().length,10],['g25','Grand voyageur','25 pays cuisinés','25',()=>P().length,25],['g50','Globe-trotteur','50 pays cuisinés','50',()=>P().length,50],['g100','Citoyen du monde','100 pays cuisinés','100',()=>P().length,100],['g200','Tour du monde','Les 200 pays','globe',()=>P().length,PAYS.length],
  ['six','Six régions','Un pays dans chaque région','6',()=>new Set(P().map(l=>l[0].zone)).size,6],['trio','Trio gagnant','Les 3 plats d’un même pays','3',()=>Math.max(0,...PAYS.filter(l=>l.length>=3).map(faits)),3],
  ['veg','Main verte','10 plats végétariens','leaf',()=>C(p=>p.tags.includes('veg')),10],['express','Express','10 plats de moins de 45 min','clock',()=>C(p=>p.min<45),10],['patience','Patience d’or','5 plats « pour un jour de repos »','sab',()=>C(p=>p.niv===3),5],
  ...Object.keys(R).map(z=>['r'+R[z],'Tour '+de[z],'10 pays '+de[z],R[z],()=>P().filter(l=>l[0].zone===z).length,10])]})();
 const gagnes=()=>BADGES.filter(b=>b[4]()>=b[5]).map(b=>b[0]);
 const badges=()=>{const g=gagnes();$('bt').textContent=`Badges ${g.length}/${BADGES.length}`;
- $('badges').innerHTML=BADGES.map(([id,n,d,ic,f,m])=>{const v=Math.min(f(),m),ok=v>=m;return`<div class="bd${ok?' ok':''}"><span class="md" aria-hidden="true">${IC[ic]?`<svg viewBox="0 0 24 24">${IC[ic]}</svg>`:ic}</span><h3>${n}</h3><p>${d}</p>${ok?'':`<progress max="${m}" value="${v}" aria-label="${v} sur ${m}"></progress><p>${v}/${m}</p>`}</div>`}).join('')};
+ $('badges').innerHTML=BADGES.map(([id,n,d,ic,f,m])=>{const v=Math.min(f(),m),ok=v>=m;return`<div class="bd${ok?' ok':''}"><span class="md" aria-hidden="true">${IC[ic]?`<svg viewBox="0 0 24 24">${IC[ic]}</svg>`:ic}</span><h3>${n}</h3><p>${d}</p>${ok?'':`<progress max="${m}" value="${v}" aria-label="${L(v+' sur '+m,v+' of '+m)}"></progress><p>${v}/${m}</p>`}</div>`}).join('')};
 let toastT;const toast=h=>{const t=$('toast');t.innerHTML=h;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,6000)};
 const regions=()=>{const g=$('regions').scrollLeft,z=Object.keys(ZONES).slice(1),de=r=>PAYS.filter(([p])=>p.zone===r);
- $('regions').innerHTML=z.map(r=>`<button class="b" data-r="${r}" aria-pressed="${r===region}">${r} <small>${de(r).filter(faits).length}/${de(r).length}</small></button>`).join('');$('regions').scrollLeft=g;
- const l=de(region).filter(l=>!faits(l)).sort((a,b)=>a[0].pays.localeCompare(b[0].pays,'fr'));$('reste').innerHTML=l.map(([p])=>`<a class="b" href="#${p.id}">${p.pays}</a>`).join('')||'<p>Région terminée : tu as cuisiné tous ces pays.</p>'};
+ $('regions').innerHTML=z.map(r=>`<button class="b" data-r="${r}" aria-pressed="${r===region}">${ZN(r)} <small>${de(r).filter(faits).length}/${de(r).length}</small></button>`).join('');$('regions').scrollLeft=g;
+ const l=de(region).filter(l=>!faits(l)).sort((a,b)=>a[0].pays.localeCompare(b[0].pays,L('fr','en')));$('reste').innerHTML=l.map(([p])=>`<a class="b" href="#${p.id}">${p.pays}</a>`).join('')||`<p>${L('Région terminée : tu as cuisiné tous ces pays.','Region complete: you’ve cooked every country in it.')}</p>`};
 $('regions').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b){region=b.dataset.r;regions();$('regions').querySelector('[aria-pressed=true]').focus({preventScroll:true})}});
 
 /* Sauvegarde en ligne par code (Supabase). La clé publique est faite pour être visible : la base n'accepte que 3 fonctions. */
@@ -255,65 +269,67 @@ const beau=c=>c.match(/.{1,4}/g).join('-'),union=(a,b)=>[...new Set([...a,...b])
 async function pousser(){const t=tour;try{const ok=await rpc('carnet_ecrire',{p_code:code,p_favoris:fav,p_cuisines:cuits});if(ok&&t===tour)garder('attente',attente=false);return ok}catch{return null}}
 function envoyer(){if(!code)return;tour++;garder('attente',attente=true);clearTimeout(minuterie);minuterie=setTimeout(pousser,800)}
 const prendre=(d,fusion)=>{fav=fusion?union(fav,d.favoris):d.favoris;cuits=fusion?union(cuits,d.cuisines):d.cuisines;garder('favoris',fav);garder('cuisines',cuits);
- if(!$('vue-passeport').hidden)passeport();else if(!$('vue-accueil').hidden)liste();else if($('cuit')){const i=location.hash.slice(1),p=PLATS.find(p=>p.id===i);if(p){const f=fav.includes(i);$('cuit').textContent=btnCuit(p);$('cuit').setAttribute('aria-pressed',cuits.includes(i));$('voirp').hidden=!cuits.includes(i);$('favp').textContent=f?'En favori':'Ajouter aux favoris';$('favp').setAttribute('aria-pressed',f)}}};
+ if(!$('vue-passeport').hidden)passeport();else if(!$('vue-accueil').hidden)liste();else if($('cuit')){const i=location.hash.slice(1),p=PLATS.find(p=>p.id===i);if(p){const f=fav.includes(i);$('cuit').textContent=btnCuit(p);$('cuit').setAttribute('aria-pressed',cuits.includes(i));$('voirp').hidden=!cuits.includes(i);$('favp').textContent=f?L('En favori','In favourites'):L('Ajouter aux favoris','Add to favourites');$('favp').setAttribute('aria-pressed',f)}}};
 const tirer=async()=>{if(!code)return;try{const d=await rpc('carnet_lire',{p_code:code});if(!d)return;const f=attente;prendre(d,f);if(f)pousser()}catch{}};
-const sauve=()=>{$('sauve').innerHTML=(code?`<h3>Ton code de sauvegarde</h3><output id="code">${beau(code)}</output><p>Note-le : il retrouve tes favoris et tes tampons sur un autre appareil. Garde-le pour toi, il n’y a pas d’autre moyen de les récupérer.</p><div class="row"><button class="b" data-s="copier">Copier le code</button><button class="b v" data-s="oublier">Oublier sur cet appareil</button></div>`
- :`<h3>Garde ton passeport</h3><p>Crée un code pour retrouver tes favoris et tes tampons sur un autre téléphone. Sans compte ni e-mail.</p><button class="b" data-s="creer">Créer mon code</button><form><input id="saisie" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="J’ai déjà un code" aria-label="Ton code de sauvegarde"><button class="b v">Retrouver</button></form>`)+`<p role="status" id="etat"></p>`;$('etat').textContent=msg;msg=''};
+const sauve=()=>{$('sauve').innerHTML=(code?`<h3>${L('Ton code de sauvegarde','Your backup code')}</h3><output id="code">${beau(code)}</output><p>${L('Note-le : il retrouve tes favoris et tes tampons sur un autre appareil. Garde-le pour toi, il n’y a pas d’autre moyen de les récupérer.','Write it down: it brings back your favourites and stamps on another device. Keep it to yourself, there is no other way to recover them.')}</p><div class="row"><button class="b" data-s="copier">${L('Copier le code','Copy the code')}</button><button class="b v" data-s="oublier">${L('Oublier sur cet appareil','Forget on this device')}</button></div>`
+ :`<h3>${L('Garde ton passeport','Keep your passport')}</h3><p>${L('Crée un code pour retrouver tes favoris et tes tampons sur un autre téléphone. Sans compte ni e-mail.','Create a code to get your favourites and stamps back on another phone. No account, no email.')}</p><button class="b" data-s="creer">${L('Créer mon code','Create my code')}</button><form><input id="saisie" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${L('J’ai déjà un code','I already have a code')}" aria-label="${L('Ton code de sauvegarde','Your backup code')}"><button class="b v">${L('Retrouver','Restore')}</button></form>`)+`<p role="status" id="etat"></p>`;$('etat').textContent=msg;msg=''};
 $('sauve').addEventListener('click',async e=>{const b=e.target.closest('[data-s]');if(!b)return;const a=b.dataset.s;
- if(a==='copier'){try{await navigator.clipboard.writeText(beau(code));$('etat').textContent='Code copié.'}catch{$('etat').textContent='Copie impossible ici : appuie longuement sur le code.'}}
- if(a==='oublier'){clearTimeout(minuterie);if(attente&&!await pousser()){$('etat').textContent='Tes derniers changements ne sont pas encore sauvegardés. Réessaie avec du réseau.';return}code='';garder('code','');garder('attente',attente=false);msg='Code retiré de cet appareil. Tes données y restent.';sauve()}
- if(a==='creer'){b.disabled=true;const f=fav,c=cuits;try{code=await rpc('carnet_creer',{p_favoris:f,p_cuisines:c});garder('code',code);if(f!==fav||c!==cuits)envoyer();msg='C’est sauvegardé.';sauve()}catch{b.disabled=false;$('etat').textContent='La sauvegarde n’a pas marché. Vérifie ta connexion et réessaie.'}}});
-$('sauve').addEventListener('submit',async e=>{e.preventDefault();const c=$('saisie').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==16){$('etat').textContent='Un code fait 16 caractères.';return}
- try{const d=await rpc('carnet_lire',{p_code:c});if(!d){$('etat').textContent='Ce code n’existe pas. Vérifie les caractères.';return}code=c;garder('code',c);prendre(d,true);envoyer();msg='Passeport retrouvé.';sauve()}catch{$('etat').textContent='Pas de réponse. Vérifie ta connexion et réessaie.'}});
+ if(a==='copier'){try{await navigator.clipboard.writeText(beau(code));$('etat').textContent=L('Code copié.','Code copied.')}catch{$('etat').textContent=L('Copie impossible ici : appuie longuement sur le code.','Can’t copy here: long-press the code.')}}
+ if(a==='oublier'){clearTimeout(minuterie);if(attente&&!await pousser()){$('etat').textContent=L('Tes derniers changements ne sont pas encore sauvegardés. Réessaie avec du réseau.','Your latest changes aren’t saved yet. Try again with a connection.');return}code='';garder('code','');garder('attente',attente=false);msg=L('Code retiré de cet appareil. Tes données y restent.','Code removed from this device. Your data stays on it.');sauve()}
+ if(a==='creer'){b.disabled=true;const f=fav,c=cuits;try{code=await rpc('carnet_creer',{p_favoris:f,p_cuisines:c});garder('code',code);if(f!==fav||c!==cuits)envoyer();msg=L('C’est sauvegardé.','Saved.');sauve()}catch{b.disabled=false;$('etat').textContent=L('La sauvegarde n’a pas marché. Vérifie ta connexion et réessaie.','The backup didn’t work. Check your connection and try again.')}}});
+$('sauve').addEventListener('submit',async e=>{e.preventDefault();const c=$('saisie').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==16){$('etat').textContent=L('Un code fait 16 caractères.','A code is 16 characters long.');return}
+ try{const d=await rpc('carnet_lire',{p_code:c});if(!d){$('etat').textContent=L('Ce code n’existe pas. Vérifie les caractères.','This code doesn’t exist. Check the characters.');return}code=c;garder('code',c);prendre(d,true);envoyer();msg=L('Passeport retrouvé.','Passport restored.');sauve()}catch{$('etat').textContent=L('Pas de réponse. Vérifie ta connexion et réessaie.','No answer. Check your connection and try again.')}});
 addEventListener('online',tirer);
 
 /* Recette */
-const nombre=n=>{const e=Math.floor(n),f=n-e,g={.25:'¼',.5:'½',.75:'¾'}[f];return g?(e||'')+g:String(Math.round(n*10)/10).replace('.',',')};
-const qte=([q,u,n])=>{if(!q)return n[0].toUpperCase()+n.slice(1);let v=q*port/4;if(u==='g')v=v>=50?Math.round(v/5)*5:Math.round(v);else if(u==='cl')v=Math.round(v);else v=Math.max(.25,Math.round(v*4)/4);
- if(u==='g'&&v>=1000){v/=1000;return`<b>${String(v).replace('.',',')} kg</b> ${n}`}
+const nombre=n=>{const e=Math.floor(n),f=n-e,g={.25:'¼',.5:'½',.75:'¾'}[f];return g?(e||'')+g:String(Math.round(n*10)/10).replace('.',L(',','.'))};
+const UEN={'c. à s.':['tbsp','tbsp'],'c. à c.':['tsp','tsp'],bouquet:['bunch','bunches'],bouquets:['bunch','bunches'],botte:['bunch','bunches'],tranches:['slice','slices'],dose:['sachet','sachets']};
+const qte=([q,u,n])=>{if(!q)return n[0].toUpperCase()+n.slice(1);let v=q*port/4;if(EN_&&u==='cl'){v=Math.round(v*2)*5;return`<b>${v>=1000?String(v/1000)+' l':v+' ml'}</b> ${n}`}if(u==='g')v=v>=50?Math.round(v/5)*5:Math.round(v);else if(u==='cl')v=Math.round(v);else v=Math.max(.25,Math.round(v*4)/4);
+ if(u==='g'&&v>=1000){v/=1000;return`<b>${String(v).replace('.',L(',','.'))} kg</b> ${n}`}
+ if(EN_&&UEN[u])u=UEN[u][v>1?1:0];else
  u=u.replace(/^(bouquet|tranche|dose|botte)s?$/,(_,m)=>m+(v>=2?'s':''));return`<b>${nombre(v)}${u?' '+u:''}</b> ${n}`};
-const ings=p=>{const c=[...document.querySelectorAll('#ings input')].map(i=>i.checked);$('ings').innerHTML=p.ing.map((i,k)=>`<li><label><input type="checkbox" id="ing-${k}" ${c[k]?'checked':''}><span>${qte(i)}</span></label></li>`).join('');$('np').textContent=port+(port>1?' personnes':' personne')};
-const btnCuit=p=>cuits.includes(p.id)?'Tamponné, bravo':'Je l’ai cuisiné';
-const recette=p=>{port=4;$('vue-plat').innerHTML=img(p,'class="ph"')+`<div class="w"><div class="tete"><span class="pays">${p.pays}</span><h1>${p.nom}</h1><p class="info">${duree(p.min)} · ${NIV[p.niv]}${p.tags.includes('veg')?' · Végétarien':''}${p.tags.includes('porc')?' · Contient du porc':''}</p><p>${p.txt}</p>
-<div class="row"><button class="b f" id="cuit" aria-pressed="${cuits.includes(p.id)}">${btnCuit(p)}</button><a class="b" id="voirp" href="#passeport" ${cuits.includes(p.id)?'':'hidden'}>Voir mon passeport</a><button class="b" id="favp" aria-pressed="${fav.includes(p.id)}">${fav.includes(p.id)?'En favori':'Ajouter aux favoris'}</button><button class="b" id="cuire">Mode cuisine</button><button class="b" id="partager">Partager</button><a class="b" href="#plats">Retour aux plats</a></div></div>
-${p.note?`<p class="note"><b>À savoir.</b> ${p.note}</p>`:''}
-<div class="deux"><section><h2>Ingrédients</h2><div class="port"><button id="moins" aria-label="Une personne de moins">−</button><output id="np"></output><button id="plus" aria-label="Une personne de plus">+</button></div><ul class="ing" id="ings"></ul></section>
-<section><h2>Préparation</h2><ol class="eta">${p.eta.map(e=>`<li><span>${e}</span></li>`).join('')}</ol></section></div>
-${autres(p).length>1?`<section><h2>${p.pays} : à goûter aussi</h2>${mini(p)}</section>`:''}
+const ings=p=>{const c=[...document.querySelectorAll('#ings input')].map(i=>i.checked);$('ings').innerHTML=p.ing.map((i,k)=>`<li><label><input type="checkbox" id="ing-${k}" ${c[k]?'checked':''}><span>${qte(i)}</span></label></li>`).join('');$('np').textContent=port+L(port>1?' personnes':' personne',port>1?' people':' person')};
+const btnCuit=p=>cuits.includes(p.id)?L('Tamponné, bravo','Stamped, well done'):L('Je l’ai cuisiné','I cooked it');
+const recette=p=>{port=4;$('vue-plat').innerHTML=img(p,'class="ph"')+`<div class="w"><div class="tete"><span class="pays">${p.pays}</span><h1>${p.nom}</h1><p class="info">${duree(p.min)} · ${NIV[p.niv]}${p.tags.includes('veg')?L(' · Végétarien',' · Vegetarian'):''}${p.tags.includes('porc')?L(' · Contient du porc',' · Contains pork'):''}</p><p>${p.txt}</p>
+<div class="row"><button class="b f" id="cuit" aria-pressed="${cuits.includes(p.id)}">${btnCuit(p)}</button><a class="b" id="voirp" href="#passeport" ${cuits.includes(p.id)?'':'hidden'}>${L('Voir mon passeport','See my passport')}</a><button class="b" id="favp" aria-pressed="${fav.includes(p.id)}">${fav.includes(p.id)?L('En favori','In favourites'):L('Ajouter aux favoris','Add to favourites')}</button><button class="b" id="cuire">${L('Mode cuisine','Cooking mode')}</button><button class="b" id="partager">${L('Partager','Share')}</button><a class="b" href="#plats">${L('Retour aux plats','Back to dishes')}</a></div></div>
+${p.note?`<p class="note"><b>${L('À savoir.','Good to know.')}</b> ${p.note}</p>`:''}
+<div class="deux"><section><h2>${L('Ingrédients','Ingredients')}</h2><div class="port"><button id="moins" aria-label="${L('Une personne de moins','One person fewer')}">−</button><output id="np"></output><button id="plus" aria-label="${L('Une personne de plus','One person more')}">+</button></div><ul class="ing" id="ings"></ul></section>
+<section><h2>${L('Préparation','Method')}</h2><ol class="eta">${p.eta.map(e=>`<li><span>${e}</span></li>`).join('')}</ol></section></div>
+${autres(p).length>1?`<section><h2>${L(p.pays+' : à goûter aussi','Also from '+p.pays)}</h2>${mini(p)}</section>`:''}
 </div>`;ings(p);
  $('moins').onclick=()=>{if(port>1){port--;ings(p)}};$('plus').onclick=()=>{if(port<20){port++;ings(p)}};
- $('cuit').onclick=()=>{const av=gagnes();cuits=bascule(cuits,p.id);const nv=BADGES.filter(b=>gagnes().includes(b[0])&&!av.includes(b[0]));if(nv.length)toast(`<span>Badge gagné : <b>${nv.map(b=>b[1]).join(', ')}</b></span><a href="#passeport">Voir</a>`);ecrire('cuisines',cuits);$('cuit').textContent=btnCuit(p);$('cuit').setAttribute('aria-pressed',cuits.includes(p.id));$('voirp').hidden=!cuits.includes(p.id);neuf=cuits.includes(p.id)?p.iso:''};
+ $('cuit').onclick=()=>{const av=gagnes();cuits=bascule(cuits,p.id);const nv=BADGES.filter(b=>gagnes().includes(b[0])&&!av.includes(b[0]));if(nv.length)toast(`<span>${L('Badge gagné : ','Badge earned: ')}<b>${nv.map(b=>b[1]).join(', ')}</b></span><a href="#passeport">${L('Voir','See')}</a>`);ecrire('cuisines',cuits);$('cuit').textContent=btnCuit(p);$('cuit').setAttribute('aria-pressed',cuits.includes(p.id));$('voirp').hidden=!cuits.includes(p.id);neuf=cuits.includes(p.id)?p.iso:''};
  $('cuire').onclick=()=>cuisiner(p);$('partager').onclick=()=>partager(p);
- $('favp').onclick=()=>{fav=bascule(fav,p.id);ecrire('favoris',fav);const f=fav.includes(p.id);$('favp').textContent=f?'En favori':'Ajouter aux favoris';$('favp').setAttribute('aria-pressed',f)}};
+ $('favp').onclick=()=>{fav=bascule(fav,p.id);ecrire('favoris',fav);const f=fav.includes(p.id);$('favp').textContent=f?L('En favori','In favourites'):L('Ajouter aux favoris','Add to favourites');$('favp').setAttribute('aria-pressed',f)}};
 
 /* Mode cuisine */
 let cz=null,eveil=null,chr=null;
-const garderEveil=async()=>{try{eveil=await navigator.wakeLock.request('screen');$('cz-eveil').textContent='L’écran reste allumé pendant que tu cuisines.'}catch{$('cz-eveil').textContent=''}};
+const garderEveil=async()=>{try{eveil=await navigator.wakeLock.request('screen');$('cz-eveil').textContent=L('L’écran reste allumé pendant que tu cuisines.','Your screen stays on while you cook.')}catch{$('cz-eveil').textContent=''}};
 document.addEventListener('visibilitychange',()=>{if(cz&&document.visibilityState==='visible')garderEveil()});
-const durees=t=>[...t.matchAll(/(\d+)(?:\s*(?:à|ou|-)\s*\d+)?\s*(minutes?|min\b|heures?|h\b)/g)].map(m=>({n:+m[1],s:+m[1]*(/^h/.test(m[2])?3600:60),l:m[1]+(/^h/.test(m[2])?' h':' min')})).filter(d=>d.s>0&&d.s<=12*3600).slice(0,3);
+const durees=t=>[...t.matchAll(/(\d+)(?:\s*(?:à|ou|to|or|-)\s*\d+)?\s*(minutes?|min\b|heures?|hours?|h\b)/g)].map(m=>({n:+m[1],s:+m[1]*(/^h/.test(m[2])?3600:60),l:m[1]+(/^h/.test(m[2])?' h':' min')})).filter(d=>d.s>0&&d.s<=12*3600).slice(0,3);
 const hms=x=>{const h=Math.floor(x/3600),m=Math.floor(x%3600/60),s=x%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s).padStart(2,'0')};
 const sonner=()=>{try{const a=new AudioContext();[0,.35,.7].forEach(t=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=880;g.gain.setValueAtTime(.25,a.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t+.3);o.connect(g).connect(a.destination);o.start(a.currentTime+t);o.stop(a.currentTime+t+.3)})}catch{}navigator.vibrate?.([300,150,300,150,300])};
 const montrerChrono=()=>{const c=$('chrono');if(!chr){c.hidden=true;return}c.hidden=false;const r=Math.max(0,Math.round((chr.fin-(chr.pause||Date.now()))/1000));
- c.className=r?'':'fini';c.innerHTML=r?`<b>${hms(r)}</b><button class="b" data-c="p">${chr.pause?'Reprendre':'Pause'}</button><button class="b" data-c="x">Arrêter</button>`:`<b>C’est l’heure !</b><button class="b" data-c="x">OK</button>`;
+ c.className=r?'':'fini';c.innerHTML=r?`<b>${hms(r)}</b><button class="b" data-c="p">${chr.pause?L('Reprendre','Resume'):'Pause'}</button><button class="b" data-c="x">${L('Arrêter','Stop')}</button>`:`<b>${L('C’est l’heure !','Time’s up!')}</b><button class="b" data-c="x">OK</button>`;
  if(!r&&!chr.sonne){chr.sonne=1;sonner()}};
 setInterval(()=>{if(chr&&!chr.pause)montrerChrono()},1000);
 $('chrono').addEventListener('click',e=>{const a=e.target.dataset.c;if(!a)return;if(a==='x')chr=null;else if(chr.pause){chr.fin+=Date.now()-chr.pause;chr.pause=0}else chr.pause=Date.now();montrerChrono()});
 const etape=k=>{const p=cz.p,n=p.eta.length;cz.k=k=Math.max(0,Math.min(n-1,k));
- $('cz-num').textContent=`Étape ${k+1} sur ${n}`;$('cz-etape').textContent=p.eta[k];$('cz-barre').style.width=(k+1)/n*100+'%';
- $('cz-min').innerHTML=durees(p.eta[k]).map(d=>`<button class="b" data-s="${d.s}">Minuteur ${d.l}</button>`).join('');
- $('cz-prec').disabled=!k;$('cz-prec').style.visibility=k?'':'hidden';$('cz-suiv').textContent=k===n-1?'J’ai fini':'Suivante'};
+ $('cz-num').textContent=L(`Étape ${k+1} sur ${n}`,`Step ${k+1} of ${n}`);$('cz-etape').textContent=p.eta[k];$('cz-barre').style.width=(k+1)/n*100+'%';
+ $('cz-min').innerHTML=durees(p.eta[k]).map(d=>`<button class="b" data-s="${d.s}">${L('Minuteur','Timer')} ${d.l}</button>`).join('');
+ $('cz-prec').disabled=!k;$('cz-prec').style.visibility=k?'':'hidden';$('cz-suiv').textContent=k===n-1?L('J’ai fini','I’m done'):L('Suivante','Next')};
 $('cz-min').addEventListener('click',e=>{const s=+e.target.dataset.s;if(!s)return;chr={fin:Date.now()+s*1000};montrerChrono()});
 const cuisiner=p=>{cz={p,k:0};$('cz-titre').textContent=p.nom;$('cz-ings').innerHTML=p.ing.map(i=>`<li>${qte(i)}</li>`).join('');etape(0);montrerChrono();$('cuisine').showModal();$('cz-etape').focus();garderEveil()};
 const fermerCuisine=()=>{$('cuisine').close()};
 $('cuisine').addEventListener('close',()=>{cz=null;eveil?.release().catch(()=>{});eveil=null});
 $('cz-fermer').onclick=fermerCuisine;$('cz-prec').onclick=()=>{etape(cz.k-1);$('cz-etape').focus()};
-$('cz-suiv').onclick=()=>{if(cz.k===cz.p.eta.length-1){const p=cz.p;fermerCuisine();if(!cuits.includes(p.id))toast(`<span>Bon appétit ! Tu peux tamponner ton passeport.</span>`);return}etape(cz.k+1);$('cz-etape').focus()};
+$('cz-suiv').onclick=()=>{if(cz.k===cz.p.eta.length-1){const p=cz.p;fermerCuisine();if(!cuits.includes(p.id))toast(`<span>${L('Bon appétit ! Tu peux tamponner ton passeport.','Enjoy your meal! You can stamp your passport.')}</span>`);return}etape(cz.k+1);$('cz-etape').focus()};
 $('cuisine').addEventListener('keydown',e=>{if(e.key==='ArrowRight')$('cz-suiv').click();if(e.key==='ArrowLeft'&&cz.k)$('cz-prec').click()});
 
 /* Partager */
-const partager=async p=>{const url=`${location.origin}/p/${p.id}/`,t=`${p.nom} (${p.pays}) : la recette sur Mappemiam`;
+const partager=async p=>{const url=`${location.origin}/p/${p.id}/`,t=L(`${p.nom} (${p.pays}) : la recette sur Mappemiam`,`${p.nom} (${p.pays}): the recipe on Mappemiam`);
  if(navigator.share){try{await navigator.share({title:p.nom,text:t,url})}catch{}return}
- try{await navigator.clipboard.writeText(url);toast('<span>Lien copié. Colle-le dans un message.</span>')}catch{toast(`<span>Copie ce lien : <b>${url}</b></span>`)}};
+ try{await navigator.clipboard.writeText(url);toast(`<span>${L('Lien copié. Colle-le dans un message.','Link copied. Paste it into a message.')}</span>`)}catch{toast(`<span>${L('Copie ce lien : ','Copy this link: ')}<b>${url}</b></span>`)}};
 
 const route=()=>{$('toast').hidden=true;const h=location.hash.slice(1),p=PLATS.find(p=>p.id===h),pp=h==='passeport';$('vue-accueil').hidden=!!p||pp;$('vue-passeport').hidden=!pp;$('vue-plat').hidden=!p;$('pied').hidden=!!p;
  const n=document.querySelector('header [href="#passeport"]');pp?n.setAttribute('aria-current','page'):n.removeAttribute('aria-current');
