@@ -3486,7 +3486,25 @@ const PLATS=[
  ing:[[300,'g','riz japonais'],[4,'','prunes umeboshi (facultatif)'],[400,'g','bœuf en fines lamelles'],[4,'c. à s.','sauce soja'],[2,'c. à s.','mirin ou sucre'],[1,'','oignon'],[200,'g','nouilles udon'],[1,'','feuille d’algue nori'],[2,'','oignons verts'],[1,'','concombre'],[3,'c. à s.','vinaigre de riz'],[2,'','œufs'],[100,'g','haricots verts'],[1,'c. à s.','huile']],
  eta:["Cuis le riz, et laisse-le tiédir.","Fais sauter le bœuf et l’oignon émincé dans l’huile, puis ajoute sauce soja et mirin et laisse réduire 3 minutes.","Cuis les udon, rince-les à l’eau froide et parsème de nori coupée et d’oignon vert.","Tranche le concombre et laisse-le 15 minutes dans le vinaigre avec une pincée de sel. Cuis les haricots 5 minutes et fais une omelette roulée avec les œufs.","Range le tout dans des boîtes à compartiments, avec une umeboshi au centre du riz."],
  note:"Contient du soja, du gluten et des œufs.",
- credit:["Kuruman","CC BY 2.0","https://www.flickr.com/photos/kuruman/11680309056/"]}
+ credit:["Kuruman","CC BY 2.0","https://www.flickr.com/photos/kuruman/11680309056/"]},
+{id:'galettes-boeuf-musque',iso:'GL',pays:'Groenland',zone:'Amériques',ll:[72,-40],nom:'Galettes de bœuf musqué',min:40,niv:1,tags:[],
+ txt:"Le bœuf musqué vit à l’état sauvage au Groenland, et sa viande hachée se cuisine en galettes poêlées, servies avec une sauce brune et des pommes de terre. La photo vient d’un repas groenlandais, mais le lieu n’est pas précisé.",
+ ing:[[600,'g','viande hachée de bœuf musqué (ou de bœuf, ou de renne)'],[1,'','oignon'],[1,'','œuf'],[3,'c. à s.','chapelure'],[10,'cl','lait'],[1,'c. à c.','sel'],[1,'c. à c.','poivre'],[30,'g','beurre'],[1,'c. à s.','farine'],[25,'cl','bouillon de bœuf'],[800,'g','pommes de terre']],
+ eta:["Cuis les pommes de terre à l’eau salée, environ 20 minutes.","Mélange la viande avec l’oignon râpé, l’œuf, la chapelure trempée dans le lait, le sel et le poivre.","Forme 8 galettes épaisses avec les mains mouillées.","Fais-les dorer dans le beurre, 4 minutes de chaque côté, puis réserve-les.","Saupoudre la farine dans la poêle, mouille avec le bouillon et laisse épaissir 3 minutes en grattant les sucs.","Remets les galettes dans la sauce 5 minutes et sers avec les pommes de terre."],
+ note:"Contient du gluten, des œufs et du lait. Le bœuf musqué est une viande maigre : ne la cuis pas trop.",
+ credit:["claire rowland","CC BY 2.0","Muskox meat patties (6149466031).jpg"]},
+{id:'ammassat-seches',iso:'GL',nom:'Ammassat séchés',min:20,niv:1,tags:[],
+ txt:"Les ammassat sont des capelans, de petits poissons qu’on fait sécher au vent tout l’été. On les grignote avec du beurre, au kaffemik, la fête où toute la ville passe boire le café. Photo prise à Upernavik.",
+ ing:[[300,'g','capelans séchés (ou éperlans séchés)'],[80,'g','beurre demi-sel'],[4,'tranches','pain de seigle'],[1,'','oignon rouge'],[1,'','citron']],
+ eta:["Si les poissons sont très durs, passe-les 3 minutes au four chaud pour les attendrir et les rendre croustillants.","Retire la tête si tu préfères, puis sers-les entiers sur un plat.","Pose le beurre à côté, avec le pain de seigle, l’oignon en fines rondelles et le citron.","Chacun tartine un peu de beurre sur son poisson et le mange avec les doigts."],
+ note:"Contient du poisson, du lait et du gluten. Les capelans séchés se trouvent dans les épiceries nordiques ou asiatiques.",
+ credit:["Kim Hansen","CC BY-SA 3.0","Dried ammasat upernavik 2007-07-08.jpg"]},
+{id:'omble-four-groenland',iso:'GL',nom:'Omble chevalier au four',min:35,niv:1,tags:[],
+ txt:"L’omble chevalier remonte les rivières groenlandaises en été. Coupé en tranches et cuit au four avec de l’huile et des herbes, il se sert avec des poissons séchés. La photo vient d’un repas groenlandais, mais le lieu n’est pas précisé et le photographe n’est pas sûr que ce soit de l’omble.",
+ ing:[[1200,'g','omble chevalier (ou saumon) en darnes'],[4,'c. à s.','huile d’olive'],[3,'','gousses d’ail'],[1,'bouquet','aneth ou persil'],[1,'c. à c.','sel'],[1,'c. à c.','poivre'],[1,'','citron'],[800,'g','pommes de terre']],
+ eta:["Préchauffe le four à 200 °C et coupe les pommes de terre en quartiers.","Fais rôtir les pommes de terre 15 minutes avec un peu d’huile.","Pose les darnes sur une plaque huilée, arrose d’huile, ajoute l’ail haché, les herbes, le sel et le poivre.","Enfourne 12 à 15 minutes : la chair doit se détacher de l’arête.","Arrose de jus de citron et sers avec les pommes de terre."],
+ note:"Contient du poisson. Attention aux arêtes.",
+ credit:["claire rowland","CC BY 2.0","Arctic char (i think) (6150016108).jpg"]}
 ];
 /* Complète pays, zone et position, puis range les plats d'un même pays ensemble */
 {const un={};for(const p of PLATS)if(p.pays)un[p.iso]??=p;for(const p of PLATS)if(!p.pays){const{pays,zone,ll}=un[p.iso];Object.assign(p,{pays,zone,ll})}
