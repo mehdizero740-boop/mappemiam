@@ -3468,7 +3468,25 @@ const PLATS=[
  ing:[[1000,'g','hauts de cuisse de poulet désossés'],[600,'g','bœuf à griller'],[1000,'g','travers de porc'],[2,'','poivrons'],[1,'','oignon'],[25,'cl','sauce soja'],[80,'g','sucre roux'],[6,'','gousses d’ail'],[30,'g','gingembre'],[2,'','citrons verts']],
  eta:["Mélange sauce soja, sucre, ail écrasé, gingembre râpé et jus des citrons verts.","Coupe le poulet en morceaux. Coupe le bœuf, les poivrons et l’oignon en cubes et monte-les sur des brochettes.","Fais mariner poulet, brochettes et travers dans la sauce au moins 2 heures au frais.","Cuis les travers 1 heure au four à 160 °C, couverts, pour les attendrir.","Termine le tout sur un barbecue bien chaud : 12 à 15 minutes pour le poulet, 8 minutes pour les brochettes, 10 minutes pour les travers, en arrosant de marinade."],
  note:"Contient du soja (et souvent du gluten). Le poulet et le porc doivent être cuits à cœur. Jette la marinade qui a touché la viande crue, ou fais-la bouillir avant de t’en servir pour arroser.",
- credit:["U.S. Marine Corps photo by Cpl. Casandra Marrero","domaine public","Peleliu_locals_welcome_all_MCED-Palau_Marines_and_Sailors_to_the_island_(7693994).jpg"]}
+ credit:["U.S. Marine Corps photo by Cpl. Casandra Marrero","domaine public","Peleliu_locals_welcome_all_MCED-Palau_Marines_and_Sailors_to_the_island_(7693994).jpg"]},
+{id:'poisson-pane-nauru',iso:'NR',pays:'Nauru',zone:'Océanie',ll:[-0.53,166.93],nom:'Poisson pané au citron vert',min:35,niv:1,tags:[],
+ txt:"Des filets de poisson du large panés et frits, arrosés de citron vert, avec du riz blanc à côté. À Nauru, où presque tout arrive par bateau, le poisson pêché autour de l’île reste le cœur du repas.",
+ ing:[[700,'g','filets de poisson blanc ou de thon'],[3,'','citrons verts'],[80,'g','farine'],[2,'','œufs'],[100,'g','chapelure'],[3,'','gousses d’ail'],[1,'c. à c.','sel'],[0.5,'c. à c.','poivre'],[20,'cl','huile'],[300,'g','riz']],
+ eta:["Coupe le poisson en morceaux, arrose-le du jus d’un citron vert, avec l’ail écrasé, le sel et le poivre. Laisse 10 minutes.","Prépare trois assiettes : la farine, les œufs battus, la chapelure.","Passe chaque morceau dans la farine, puis l’œuf, puis la chapelure.","Fais-les frire 3 à 4 minutes par face dans l’huile chaude, puis égoutte sur du papier.","Sers avec le riz et les citrons verts restants en quartiers."],
+ note:"Contient du poisson, du gluten et des œufs. Attention à l’huile chaude.",
+ credit:["Aul Rah","CC BY 2.0","https://www.flickr.com/photos/28834651@N07/33068862455/"]},
+{id:'crabe-mangrove-palaos',iso:'PW',nom:'Crabe de mangrove',min:45,niv:2,tags:[],
+ txt:"Le gros crabe des mangroves, cuit entier et servi dans sa carapace avec son jus et son corail. À Koror, c’est le plat qu’on commande pour les grandes tablées.",
+ ing:[[2,'','crabes de mangrove vivants (ou tourteaux), environ 1 kg chacun'],[40,'cl','lait de coco'],[4,'','gousses d’ail'],[30,'g','gingembre'],[2,'','citrons verts'],[3,'c. à s.','sauce soja'],[1,'','petit piment'],[1,'c. à s.','gros sel']],
+ eta:["Mets les crabes 20 minutes au congélateur pour les endormir, puis brosse-les sous l’eau froide.","Plonge-les dans une grande marmite d’eau bouillante salée et compte 15 à 18 minutes après la reprise de l’ébullition.","Pendant ce temps, fais frémir le lait de coco avec l’ail et le gingembre écrasés, la sauce soja et le piment, 10 minutes.","Égoutte les crabes, ouvre la carapace, retire les branchies grises et casse les pinces.","Arrose de sauce coco, ajoute le jus des citrons verts et sers aussitôt."],
+ note:"Contient des crustacés et du soja. Retire bien les branchies. Prévois un casse-noix pour les pinces.",
+ credit:["Kuruman","CC BY 2.0","https://www.flickr.com/photos/kuruman/11680165564/"]},
+{id:'bento-koror',iso:'PW',nom:'Bento de Koror',min:60,niv:2,tags:[],
+ txt:"Riz blanc et umeboshi, bœuf sauté au soja, nouilles froides aux algues, légumes marinés : un bento à la japonaise, souvenir des trente ans de présence japonaise aux Palaos, qu’on mange encore au déjeuner.",
+ ing:[[300,'g','riz japonais'],[4,'','prunes umeboshi (facultatif)'],[400,'g','bœuf en fines lamelles'],[4,'c. à s.','sauce soja'],[2,'c. à s.','mirin ou sucre'],[1,'','oignon'],[200,'g','nouilles udon'],[1,'','feuille d’algue nori'],[2,'','oignons verts'],[1,'','concombre'],[3,'c. à s.','vinaigre de riz'],[2,'','œufs'],[100,'g','haricots verts'],[1,'c. à s.','huile']],
+ eta:["Cuis le riz, et laisse-le tiédir.","Fais sauter le bœuf et l’oignon émincé dans l’huile, puis ajoute sauce soja et mirin et laisse réduire 3 minutes.","Cuis les udon, rince-les à l’eau froide et parsème de nori coupée et d’oignon vert.","Tranche le concombre et laisse-le 15 minutes dans le vinaigre avec une pincée de sel. Cuis les haricots 5 minutes et fais une omelette roulée avec les œufs.","Range le tout dans des boîtes à compartiments, avec une umeboshi au centre du riz."],
+ note:"Contient du soja, du gluten et des œufs.",
+ credit:["Kuruman","CC BY 2.0","https://www.flickr.com/photos/kuruman/11680309056/"]}
 ];
 /* Complète pays, zone et position, puis range les plats d'un même pays ensemble */
 {const un={};for(const p of PLATS)if(p.pays)un[p.iso]??=p;for(const p of PLATS)if(!p.pays){const{pays,zone,ll}=un[p.iso];Object.assign(p,{pays,zone,ll})}
